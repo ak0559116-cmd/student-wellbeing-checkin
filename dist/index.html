@@ -1,0 +1,2763 @@
+<!DOCTYPE html>
+<html lang="en" data-palette="sunset">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="A personal wellbeing workspace for students: daily check-ins, habits, focus sessions, journal, trends, insights and goals.">
+<title>Check-in · Student wellbeing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* =====================================================================
+   Check-in design system
+   Tokens first, then base, layout, components, and motion last.
+   ===================================================================== */
+
+/* ---------- tokens: light ---------- */
+:root {
+  --paper: #FBF9FF;
+  --card: #FFFFFF;
+  --card-2: #F5F2FC;
+  --ink: #1F1838;
+  --muted: #5C5476;
+  --rule: #E3DDF0;
+  --cell-empty: #ECE7F5;
+  --on-accent: #FFFFFF;
+  --danger: #B42318;
+  --shadow: 0 1px 2px rgb(31 24 56 / 0.06), 0 8px 24px -12px rgb(31 24 56 / 0.18);
+  --radius: 18px;
+  --mood-h: 260;
+
+  /* Palette, overridden per data-palette */
+  --accent: #FF5E5B;
+  --accent-2: #FFB400;
+  --accent-3: #9B5DE5;
+  --hi: #FF9F1C;
+
+  color-scheme: light;
+}
+
+:root[data-palette="lagoon"] { --accent: #0A9396; --accent-2: #3B82F6; --accent-3: #6366F1; --hi: #F472B6; }
+:root[data-palette="meadow"] { --accent: #16A34A; --accent-2: #FACC15; --accent-3: #F97316; --hi: #A3E635; }
+
+/* ---------- tokens: dark (system, or chosen explicitly) ---------- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #100D1A;
+    --card: #1A1630;
+    --card-2: #221C3B;
+    --ink: #F4EFFF;
+    --muted: #B3ACCB;
+    --rule: #3A3354;
+    --cell-empty: #2A2440;
+    --on-accent: #120F1C;
+    --danger: #FF9C8C;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -14px rgb(0 0 0 / 0.7);
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --paper: #100D1A;
+  --card: #1A1630;
+  --card-2: #221C3B;
+  --ink: #F4EFFF;
+  --muted: #B3ACCB;
+  --rule: #3A3354;
+  --cell-empty: #2A2440;
+  --on-accent: #120F1C;
+  --danger: #FF9C8C;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -14px rgb(0 0 0 / 0.7);
+  color-scheme: dark;
+}
+
+/* ---------- base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0);
+}
+
+h1, h2, h3 {
+  font-family: Fraunces, Georgia, "Times New Roman", serif;
+  font-weight: 600;
+  line-height: 1.15;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+h1 { font-size: clamp(2rem, 5vw, 2.6rem); }
+h2 { font-size: 1.35rem; }
+h3.sub { font-size: 1.05rem; margin: 1.75rem 0 0.6rem; }
+
+p { margin: 0 0 0.75rem; }
+a { color: var(--accent-3); }
+
+:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 3px; border-radius: 6px; }
+main:focus { outline: none; }
+h1:focus { outline: none; }
+
+.skip {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  background: var(--card);
+  color: var(--ink);
+  padding: 0.6rem 1rem;
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  z-index: 100;
+}
+.skip:focus { top: 1rem; }
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.muted { color: var(--muted); }
+.center { text-align: center; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Ambient mood-tinted backdrop */
+.ambient {
+  position: fixed;
+  inset: -20%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(40% 40% at 16% 14%, hsl(var(--mood-h) 92% 88% / 0.7), transparent 70%),
+    radial-gradient(34% 34% at 86% 22%, color-mix(in srgb, var(--accent-2) 26%, transparent), transparent 70%),
+    radial-gradient(42% 42% at 50% 96%, color-mix(in srgb, var(--accent-3) 18%, transparent), transparent 72%);
+  transition: background 0.9s ease;
+  animation: drift 26s ease-in-out infinite alternate;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .ambient {
+    background:
+      radial-gradient(40% 40% at 16% 14%, hsl(var(--mood-h) 55% 22% / 0.8), transparent 70%),
+      radial-gradient(34% 34% at 86% 22%, color-mix(in srgb, var(--accent-2) 16%, transparent), transparent 70%),
+      radial-gradient(42% 42% at 50% 96%, color-mix(in srgb, var(--accent-3) 20%, transparent), transparent 72%);
+  }
+}
+:root[data-theme="dark"] .ambient {
+  background:
+    radial-gradient(40% 40% at 16% 14%, hsl(var(--mood-h) 55% 22% / 0.8), transparent 70%),
+    radial-gradient(34% 34% at 86% 22%, color-mix(in srgb, var(--accent-2) 16%, transparent), transparent 70%),
+    radial-gradient(42% 42% at 50% 96%, color-mix(in srgb, var(--accent-3) 20%, transparent), transparent 72%);
+}
+@keyframes drift {
+  from { transform: translate3d(-2%, 0, 0) scale(1); }
+  to   { transform: translate3d(2%, -2%, 0) scale(1.04); }
+}
+
+/* ---------- header and navigation ---------- */
+.site-header {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 1.25rem 1.5rem 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.brand { display: flex; align-items: center; gap: 0.6rem; }
+.mark {
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 10px;
+  background: conic-gradient(from 200deg, var(--accent), var(--accent-2), var(--accent-3), var(--accent));
+  box-shadow: 0 6px 16px -6px var(--accent);
+}
+.brand-name {
+  font-family: Fraunces, Georgia, serif;
+  font-weight: 700;
+  font-size: 1.2rem;
+  letter-spacing: -0.01em;
+}
+.status-line { color: var(--muted); font-size: 0.88rem; margin: 0; min-height: 1.4em; }
+
+.nav {
+  max-width: 72rem;
+  margin: 1rem auto 0;
+  padding: 0.4rem 1.5rem;
+  display: flex;
+  gap: 0.25rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: 1px solid var(--rule);
+}
+.nav::-webkit-scrollbar { display: none; }
+.nav a {
+  flex: none;
+  color: var(--muted);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.93rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 12px;
+  transition: color 0.2s ease, background 0.2s ease;
+}
+.nav a:hover { color: var(--ink); background: var(--card-2); }
+.nav a[aria-current="page"] {
+  color: var(--on-accent);
+  background: linear-gradient(120deg, var(--accent), var(--accent-3));
+  box-shadow: 0 6px 16px -8px var(--accent);
+}
+
+main {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 5rem;
+}
+.view[hidden] { display: none; }
+.view { animation: rise 0.35s ease both; }
+@keyframes rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.page-head { margin-bottom: 1.5rem; }
+.page-head.center { text-align: center; }
+.eyebrow {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-3);
+  margin: 0 0 0.35rem;
+}
+.page-head p.muted { margin: 0.5rem 0 0; max-width: 40rem; }
+
+/* ---------- cards and layout ---------- */
+.card {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 1.4rem;
+  box-shadow: var(--shadow);
+  margin-bottom: 1.25rem;
+}
+.card-title { font-size: 1.1rem; margin-bottom: 0.6rem; }
+.section-title { font-size: 1.2rem; margin: 2rem 0 0.75rem; }
+.form .field:last-child, .form-inline .field:last-child { margin-bottom: 0; }
+
+.dash {
+  display: grid;
+  grid-template-columns: minmax(14rem, 17rem) 1fr;
+  gap: 1.25rem;
+  margin-bottom: 1.25rem;
+  align-items: stretch;
+}
+.score-card { text-align: center; display: flex; flex-direction: column; align-items: center; margin: 0; }
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 1.25rem;
+}
+.stat-grid .card { margin: 0; display: flex; flex-direction: column; justify-content: center; }
+.stat-label { color: var(--muted); font-size: 0.88rem; font-weight: 500; }
+.stat-value {
+  font-family: Fraunces, Georgia, serif;
+  font-size: 2rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0 1.5rem;
+}
+
+/* ---------- forms ---------- */
+.form { display: grid; gap: 0.25rem; }
+.form-inline { display: grid; gap: 0.75rem; }
+fieldset { border: none; padding: 0; margin: 0 0 1.4rem; min-width: 0; }
+.field { margin-bottom: 1.4rem; }
+.field > label, .field > .label, .field-label, legend {
+  display: block;
+  font-weight: 600;
+  font-size: 0.95rem;
+  margin-bottom: 0.5rem;
+  padding: 0;
+}
+legend { margin-bottom: 0.7rem; }
+
+input[type="number"], input[type="time"], input[type="text"], input[type="search"],
+input[type="date"], select, textarea {
+  display: block;
+  width: 100%;
+  font: inherit;
+  color: var(--ink);
+  background: var(--card-2);
+  border: 1.5px solid transparent;
+  border-radius: 12px;
+  padding: 0.7rem 0.9rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+input:hover, select:hover, textarea:hover { background: var(--card); border-color: var(--rule); }
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  background: var(--card);
+  border-color: var(--accent-3);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-3) 22%, transparent);
+}
+input[type="number"] { max-width: 10rem; }
+input[type="time"] { max-width: 11rem; }
+textarea { resize: vertical; min-height: 6.5rem; }
+.filters input[type="date"] { max-width: 100%; }
+.err { color: var(--danger); font-size: 0.88rem; margin: 0.4rem 0 0; }
+
+.row { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; margin-bottom: 0.5rem; }
+.row.center { justify-content: center; }
+.row input[type="text"] { flex: 1; min-width: 12rem; max-width: 24rem; }
+.actions { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin-top: 0.4rem; }
+.status { color: var(--muted); margin: 0; min-height: 1.5em; font-size: 0.92rem; }
+
+/* Buttons */
+.primary, .ghost {
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.95rem;
+  border-radius: 12px;
+  padding: 0.7rem 1.25rem;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+  line-height: 1.2;
+}
+.primary {
+  color: var(--on-accent);
+  background: linear-gradient(120deg, var(--accent), var(--accent-3));
+  border: none;
+  box-shadow: 0 8px 20px -10px var(--accent);
+}
+.primary:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 12px 26px -10px var(--accent); }
+.primary:disabled { opacity: 0.5; cursor: not-allowed; }
+.ghost {
+  color: var(--ink);
+  background: var(--card);
+  border: 1.5px solid var(--rule);
+}
+.ghost:hover:not(:disabled) { border-color: var(--accent-3); }
+.ghost:disabled { opacity: 0.45; cursor: not-allowed; }
+.file-btn { position: relative; overflow: hidden; display: inline-block; }
+.file-btn input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+}
+.file-btn:focus-within { outline: 3px solid var(--accent-2); outline-offset: 3px; }
+
+/* Moods */
+.moods { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.6rem; }
+.moods button {
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: hsl(var(--h) 55% 24%);
+  background: hsl(var(--h) 92% 94%);
+  border: 1.5px solid hsl(var(--h) 75% 74%);
+  border-radius: 14px;
+  padding: 0.9rem 0.2rem;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.25s ease, box-shadow 0.25s ease;
+}
+.moods button:hover { transform: translateY(-2px); }
+.moods button[aria-checked="true"] {
+  background: hsl(var(--h) 88% 62%);
+  border-color: hsl(var(--h) 88% 42%);
+  color: #1D1530;
+  box-shadow: 0 8px 18px -8px hsl(var(--h) 88% 48% / 0.8);
+}
+
+/* Water stepper */
+.stepper-row { display: flex; align-items: center; gap: 1rem; }
+output#water-n {
+  min-width: 2.5ch;
+  text-align: center;
+  font-family: Fraunces, Georgia, serif;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+.round {
+  width: 2.7rem;
+  height: 2.7rem;
+  border-radius: 50%;
+  border: 1.5px solid var(--accent-3);
+  background: var(--card);
+  color: var(--accent-3);
+  font: inherit;
+  font-size: 1.25rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.round:hover { background: var(--accent-3); color: var(--on-accent); }
+
+/* Habit checklist */
+.habit-list { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.habit {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.95rem;
+  border-radius: 999px;
+  background: hsl(var(--h) 92% 94%);
+  border: 1.5px solid hsl(var(--h) 70% 74%);
+  color: hsl(var(--h) 50% 22%);
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.2s ease;
+}
+.habit:has(input:checked) {
+  background: hsl(var(--h) 85% 62%);
+  border-color: hsl(var(--h) 85% 42%);
+  color: #1D1530;
+  font-weight: 600;
+}
+.habit input { accent-color: hsl(var(--h) 80% 40%); width: 1rem; height: 1rem; margin: 0; }
+.habit .dot { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: hsl(var(--h) 80% 55%); }
+
+ul.manage-list { list-style: none; padding: 0; margin: 0.75rem 0 0; }
+ul.manage-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+button.link {
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--danger);
+  background: none;
+  border: none;
+  padding: 0.25rem 0.5rem;
+  border-radius: 8px;
+  cursor: pointer;
+}
+button.link:hover { background: var(--card-2); }
+
+/* ---------- habit grid ---------- */
+.table-card { padding: 0.5rem; }
+.table-scroll { overflow-x: auto; }
+table.habit-grid { width: 100%; border-collapse: separate; border-spacing: 0; min-width: 34rem; }
+table.habit-grid caption { caption-side: top; text-align: left; }
+table.habit-grid th, table.habit-grid td {
+  padding: 0.65rem 0.5rem;
+  text-align: center;
+  border-bottom: 1px solid var(--rule);
+}
+table.habit-grid th { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+table.habit-grid th:first-child, table.habit-grid td:first-child {
+  text-align: left;
+  padding-left: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+table.habit-grid td.rate { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 0.9rem; }
+.day-toggle {
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: 10px;
+  border: 1.5px solid var(--rule);
+  background: var(--card-2);
+  cursor: pointer;
+  font: inherit;
+  color: var(--muted);
+  transition: transform 0.15s ease, background 0.2s ease;
+}
+.day-toggle:hover { transform: scale(1.06); }
+.day-toggle[aria-pressed="true"] {
+  background: hsl(var(--h) 80% 60%);
+  border-color: hsl(var(--h) 80% 42%);
+  color: #1D1530;
+}
+.day-toggle[aria-pressed="true"]::before { content: "✓"; font-weight: 700; }
+.habit-name-cell { display: flex; align-items: center; gap: 0.5rem; }
+.habit-name-cell .dot { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: hsl(var(--h) 80% 55%); flex: none; }
+
+/* ---------- journal ---------- */
+.filters { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 1rem; }
+.filters .field { margin: 0; }
+@media (max-width: 640px) { .filters { grid-template-columns: 1fr; } }
+ol.journal { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.9rem; }
+ol.journal li {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-left: 5px solid hsl(var(--h, 260) 80% 60%);
+  border-radius: 14px;
+  padding: 1rem 1.15rem;
+  box-shadow: var(--shadow);
+}
+.journal-meta { display: flex; gap: 0.75rem; align-items: center; font-size: 0.85rem; color: var(--muted); margin-bottom: 0.35rem; flex-wrap: wrap; }
+.journal-meta strong { color: var(--ink); font-weight: 600; }
+.journal-note { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* ---------- meters and stats ---------- */
+.meter-row { display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; align-items: center; margin-bottom: 0.9rem; font-weight: 500; }
+.meter { height: 12px; background: var(--card-2); border-radius: 999px; overflow: hidden; }
+.meter span {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  transition: width 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+dl.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+  gap: 1rem;
+  margin: 0 0 1.25rem;
+}
+dl.stats > div {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 1rem 1.1rem;
+  box-shadow: var(--shadow);
+}
+dl.stats dt { color: var(--muted); font-size: 0.85rem; font-weight: 500; }
+dl.stats dd { margin: 0.2rem 0 0; font-weight: 700; font-size: 1.2rem; font-family: Fraunces, Georgia, serif; }
+
+.heatmap { display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; }
+.column { display: grid; grid-template-rows: repeat(7, 1fr); gap: 6px; }
+.cell { display: block; aspect-ratio: 1; border-radius: 6px; background: var(--cell-empty); }
+.cell.future { background: transparent; border: 1px dashed var(--rule); }
+.legend { display: flex; gap: 1rem; flex-wrap: wrap; font-size: 0.85rem; color: var(--muted); margin: 1rem 0 0; }
+.legend-item { display: inline-flex; align-items: center; gap: 0.4rem; }
+.legend-item::before { content: ""; width: 0.75rem; height: 0.75rem; border-radius: 4px; background: hsl(var(--h) 85% 58%); }
+
+.chart { margin: 0 0 1.25rem; }
+.chart figcaption { color: var(--muted); font-size: 0.88rem; margin-bottom: 0.4rem; font-weight: 500; }
+.chart svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 0.5rem 0.25rem;
+  box-shadow: var(--shadow);
+}
+.chart .grid { stroke: var(--rule); stroke-width: 1; }
+.chart .tick { fill: var(--muted); font-size: 11px; font-family: Inter, system-ui, sans-serif; }
+.chart .line { fill: none; stroke: var(--accent-3); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.chart .dot { fill: var(--accent); stroke: var(--card); stroke-width: 1.5; }
+
+ul.insights { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.75rem; }
+ul.insights li {
+  padding: 1rem 1.1rem 1rem 1.25rem;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  border-left: 5px solid var(--accent);
+  box-shadow: var(--shadow);
+}
+
+ul.badges { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr)); gap: 0.9rem; }
+.badge {
+  display: grid;
+  gap: 0.25rem;
+  padding: 1rem 1.05rem;
+  border-radius: var(--radius);
+  background: hsl(var(--h) 92% 93%);
+  color: hsl(var(--h) 55% 20%);
+  border: 1px solid hsl(var(--h) 70% 78%);
+  transition: transform 0.2s ease;
+}
+.badge:hover:not(.locked) { transform: translateY(-2px); }
+.badge strong { font-family: Fraunces, Georgia, serif; font-size: 1.05rem; font-weight: 600; }
+.badge span { font-size: 0.86rem; }
+.badge.locked { background: var(--card); color: var(--muted); border: 1.5px dashed var(--rule); filter: grayscale(1); opacity: 0.7; }
+
+/* ---------- focus ---------- */
+.durations { display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: center; margin: 1.25rem 0; }
+.durations button {
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--card);
+  border: 1.5px solid var(--rule);
+  border-radius: 999px;
+  padding: 0.55rem 1.1rem;
+  cursor: pointer;
+}
+.durations button[aria-pressed="true"] { background: var(--accent-2); border-color: var(--accent-2); color: #1D1530; }
+
+.ring-wrap { position: relative; width: min(72vw, 270px); margin: 1rem auto 1.5rem; }
+.ring-wrap.small { width: 10.5rem; margin: 0 auto 0.75rem; }
+svg.ring { width: 100%; height: auto; transform: rotate(-90deg); display: block; }
+.ring-track { fill: none; stroke: var(--rule); stroke-width: 14; }
+.ring-bar {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 14;
+  stroke-linecap: round;
+  stroke-dasharray: 603.19;
+  stroke-dashoffset: 603.19;
+  transition: stroke-dashoffset 0.4s linear;
+}
+.ring-time, .ring-value {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  font-family: Fraunces, Georgia, serif;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.ring-time { font-size: clamp(2.6rem, 10vw, 3.6rem); }
+.ring-value { font-size: 2.2rem; }
+
+/* ---------- breathing ---------- */
+.orb-wrap { height: 16rem; display: grid; place-items: center; }
+.orb {
+  width: 12rem;
+  height: 12rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, var(--hi), var(--accent-3) 72%);
+  box-shadow: 0 0 70px -8px var(--accent-3);
+  transform: scale(0.55);
+  transition: transform 4s ease-in-out;
+}
+.orb.big { transform: scale(1); }
+.phase { font-family: Fraunces, Georgia, serif; font-size: 1.5rem; min-height: 2em; margin: 1rem 0 1.25rem; }
+
+/* ---------- support ---------- */
+ul.support { list-style: none; padding: 0; margin: 0 0 1rem; }
+ul.support li { padding: 1rem 0; border-bottom: 1px solid var(--rule); display: grid; gap: 0.2rem; }
+ul.support strong { font-weight: 700; color: var(--accent); }
+
+/* ---------- settings ---------- */
+.palettes { display: flex; gap: 0.6rem; }
+.swatch {
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  border: 3px solid var(--card);
+  box-shadow: 0 0 0 1px var(--rule);
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.2s ease;
+}
+.swatch:hover { transform: scale(1.08); }
+.swatch[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--ink); }
+.swatch.sunset { background: linear-gradient(135deg, #FF5E5B 40%, #FFB400 40% 70%, #9B5DE5 70%); }
+.swatch.lagoon { background: linear-gradient(135deg, #0A9396 40%, #3B82F6 40% 70%, #6366F1 70%); }
+.swatch.meadow { background: linear-gradient(135deg, #16A34A 40%, #FACC15 40% 70%, #F97316 70%); }
+select { max-width: 20rem; cursor: pointer; }
+
+/* ---------- celebrations ---------- */
+.confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 60; }
+.confetti i {
+  position: absolute;
+  top: -18px;
+  width: 10px;
+  height: 14px;
+  border-radius: 3px;
+  opacity: 0.95;
+  animation: fall var(--dur, 2s) cubic-bezier(0.2, 0.6, 0.4, 1) forwards;
+}
+@keyframes fall {
+  to { transform: translate3d(var(--dx, 0), 110vh, 0) rotate(var(--rot, 360deg)); opacity: 0.7; }
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 1.25rem;
+  transform: translate(-50%, 200%);
+  max-width: min(90vw, 30rem);
+  background: var(--ink);
+  color: var(--paper);
+  padding: 0.85rem 1.25rem;
+  border-radius: 14px;
+  font-weight: 600;
+  box-shadow: 0 16px 40px -12px var(--accent);
+  transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  z-index: 70;
+}
+.toast.show { transform: translate(-50%, 0); }
+
+/* ---------- responsive ---------- */
+@media (max-width: 760px) {
+  .dash { grid-template-columns: 1fr; }
+  .moods { grid-template-columns: repeat(3, 1fr); }
+  .meter-row { grid-template-columns: 1fr; gap: 0.4rem; }
+}
+@media (max-width: 480px) {
+  .site-header, .nav, main { padding-left: 1rem; padding-right: 1rem; }
+  .heatmap, .column { gap: 3px; }
+}
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .ambient, .view { animation: none; }
+  .ambient, .orb, .ring-bar, .toast, .swatch, .primary, .moods button, .meter span, .nav a { transition: none; }
+  .confetti { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="ambient" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="brand">
+    <span class="mark" aria-hidden="true"></span>
+    <span class="brand-name">Check-in</span>
+  </div>
+  <p class="status-line" id="storage-status" role="status">Starting…</p>
+</header>
+
+<nav class="nav" aria-label="Main">
+  <a href="#today" data-route="today">Today</a>
+  <a href="#habits" data-route="habits">Habits</a>
+  <a href="#journal" data-route="journal">Journal</a>
+  <a href="#trends" data-route="trends">Trends</a>
+  <a href="#focus" data-route="focus">Focus</a>
+  <a href="#breathe" data-route="breathe">Breathe</a>
+  <a href="#remind" data-route="remind">Reminders</a>
+  <a href="#settings" data-route="settings">Settings</a>
+  <a href="#help" data-route="help">Get help</a>
+</nav>
+
+<main id="main" tabindex="-1">
+
+  <!-- TODAY -->
+  <section class="view" id="view-today" aria-labelledby="hello">
+    <header class="page-head">
+      <p class="eyebrow" id="today-date"></p>
+      <h1 id="hello" tabindex="-1">Today</h1>
+    </header>
+
+    <div class="dash">
+      <article class="card score-card">
+        <div class="ring-wrap small">
+          <svg class="ring" viewBox="0 0 220 220" aria-hidden="true">
+            <circle class="ring-track" cx="110" cy="110" r="96"></circle>
+            <circle class="ring-bar" id="score-ring-bar" cx="110" cy="110" r="96"></circle>
+          </svg>
+          <p class="ring-value" id="score-value">–</p>
+        </div>
+        <h2 class="card-title">Wellbeing score</h2>
+        <p class="muted" id="score-label">Log today to see your score.</p>
+      </article>
+
+      <div class="stat-grid">
+        <div class="card stat"><span class="stat-label">Streak</span><span class="stat-value" id="stat-streak">0</span></div>
+        <div class="card stat"><span class="stat-label">Check-ins this week</span><span class="stat-value" id="stat-week">0</span></div>
+        <div class="card stat"><span class="stat-label">Focus this week</span><span class="stat-value" id="stat-focus">0 min</span></div>
+      </div>
+    </div>
+
+    <form id="checkin" class="card form" novalidate>
+      <fieldset class="field">
+        <legend>How has today felt?</legend>
+        <div class="moods" id="moods" role="radiogroup" aria-label="Mood"></div>
+        <p class="err" id="err-mood"></p>
+      </fieldset>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="sleep">Hours of sleep last night</label>
+          <input id="sleep" type="number" min="0" max="24" step="0.5" inputmode="decimal">
+          <p class="err" id="err-sleep"></p>
+        </div>
+        <div class="field">
+          <span class="label" id="water-label">Glasses of water</span>
+          <div class="stepper-row" role="group" aria-labelledby="water-label">
+            <button type="button" class="round" id="w-minus" aria-label="One glass fewer">−</button>
+            <output id="water-n" aria-live="polite">0</output>
+            <button type="button" class="round" id="w-plus" aria-label="One glass more">+</button>
+          </div>
+        </div>
+      </div>
+
+      <fieldset class="field">
+        <legend>Habits you did today</legend>
+        <div class="habit-list" id="habit-list"></div>
+      </fieldset>
+
+      <div class="field">
+        <label for="note">Journal note <span class="muted">Optional</span></label>
+        <textarea id="note" rows="4" maxlength="1000" placeholder="A sentence or two is enough."></textarea>
+        <p class="err" id="err-note"></p>
+      </div>
+
+      <div class="actions">
+        <button type="submit" class="primary" id="save" disabled>Save today</button>
+        <p class="status" id="form-status" role="status"></p>
+      </div>
+    </form>
+  </section>
+
+  <!-- HABITS -->
+  <section class="view" id="view-habits" aria-labelledby="h-habits" hidden>
+    <header class="page-head">
+      <p class="eyebrow">Last seven days</p>
+      <h1 id="h-habits" tabindex="-1">Habits</h1>
+      <p class="muted">Tap a day to mark a habit done or not done. Past days can be corrected.</p>
+    </header>
+
+    <div class="card table-card">
+      <div class="table-scroll">
+        <table class="habit-grid">
+          <caption class="sr">Habit completion for the last seven days</caption>
+          <thead>
+            <tr id="grid-head"></tr>
+          </thead>
+          <tbody id="habit-grid-body"></tbody>
+        </table>
+      </div>
+      <p class="muted" id="habit-grid-empty" hidden>No habits yet. Add one below to start tracking.</p>
+    </div>
+
+    <form id="habit-add" class="card form-inline" novalidate>
+      <label class="field-label" for="habit-name">New habit</label>
+      <div class="row">
+        <input id="habit-name" type="text" maxlength="30" placeholder="For example, stretch">
+        <button type="submit" class="primary">Add habit</button>
+      </div>
+      <p class="status" id="habit-status" role="status"></p>
+      <p class="muted" id="habit-count"></p>
+      <ul class="manage-list" id="habit-manage"></ul>
+    </form>
+  </section>
+
+  <!-- JOURNAL -->
+  <section class="view" id="view-journal" aria-labelledby="h-journal" hidden>
+    <header class="page-head">
+      <p class="eyebrow">Your notes</p>
+      <h1 id="h-journal" tabindex="-1">Journal</h1>
+    </header>
+    <div class="card filters">
+      <div class="field">
+        <label for="journal-q">Search</label>
+        <input id="journal-q" type="search" placeholder="Search your notes">
+      </div>
+      <div class="field">
+        <label for="journal-from">From</label>
+        <input id="journal-from" type="date">
+      </div>
+      <div class="field">
+        <label for="journal-to">To</label>
+        <input id="journal-to" type="date">
+      </div>
+    </div>
+    <p class="muted" id="journal-count" aria-live="polite"></p>
+    <ol class="journal" id="journal-list"></ol>
+    <p class="muted" id="journal-empty" hidden>No notes match. Try a different search or date range.</p>
+  </section>
+
+  <!-- TRENDS -->
+  <section class="view" id="view-trends" aria-labelledby="h-trends" hidden>
+    <header class="page-head">
+      <p class="eyebrow">Patterns</p>
+      <h1 id="h-trends" tabindex="-1">Trends</h1>
+    </header>
+
+    <dl class="stats" id="stats"></dl>
+
+    <div class="card">
+      <h2 class="card-title">This week against your goals</h2>
+      <div class="meter-row">
+        <span id="meter-focus-label">Focus</span>
+        <div class="meter" role="progressbar" aria-labelledby="meter-focus-label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="meter-focus"></span></div>
+      </div>
+      <div class="meter-row">
+        <span id="meter-habit-label">Habits done</span>
+        <div class="meter" role="progressbar" aria-labelledby="meter-habit-label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="meter-habit"></span></div>
+      </div>
+    </div>
+
+    <h2 class="section-title">Mood calendar</h2>
+    <div class="card">
+      <div class="heatmap" id="heatmap" role="group" aria-label="Mood calendar, last 12 weeks"></div>
+      <p class="legend">
+        <span class="legend-item" style="--h:345">Rough</span>
+        <span class="legend-item" style="--h:22">Low</span>
+        <span class="legend-item" style="--h:48">Okay</span>
+        <span class="legend-item" style="--h:150">Good</span>
+        <span class="legend-item" style="--h:205">Great</span>
+      </p>
+    </div>
+
+    <h2 class="section-title">Last 30 days</h2>
+    <figure class="chart">
+      <figcaption>Mood, from 1 (rough) to 5 (great)</figcaption>
+      <svg id="chart-mood"></svg>
+    </figure>
+    <figure class="chart">
+      <figcaption>Hours of sleep</figcaption>
+      <svg id="chart-sleep"></svg>
+    </figure>
+    <p class="muted" id="trend-empty"></p>
+
+    <h2 class="section-title">Insights</h2>
+    <ul class="insights" id="insights"></ul>
+    <p class="muted" id="insights-empty"></p>
+
+    <h2 class="section-title">Badges</h2>
+    <ul class="badges" id="badges"></ul>
+  </section>
+
+  <!-- FOCUS -->
+  <section class="view" id="view-focus" aria-labelledby="h-focus" hidden>
+    <header class="page-head">
+      <p class="eyebrow">Deep work</p>
+      <h1 id="h-focus" tabindex="-1">Focus</h1>
+      <p class="muted">Finished sessions are added to today's total.</p>
+    </header>
+    <div class="durations" role="group" aria-label="Session length">
+      <button type="button" data-minutes="25" aria-pressed="true">25 min</button>
+      <button type="button" data-minutes="50" aria-pressed="false">50 min</button>
+      <button type="button" data-minutes="5" aria-pressed="false">5 min break</button>
+    </div>
+    <div class="ring-wrap">
+      <svg class="ring" viewBox="0 0 220 220" aria-hidden="true">
+        <circle class="ring-track" cx="110" cy="110" r="96"></circle>
+        <circle class="ring-bar" id="ring-bar" cx="110" cy="110" r="96"></circle>
+      </svg>
+      <p class="ring-time" id="focus-time">25:00</p>
+    </div>
+    <div class="row center">
+      <button type="button" class="primary" id="focus-toggle">Start</button>
+      <button type="button" class="ghost" id="focus-reset">Reset</button>
+    </div>
+    <p class="status center" id="focus-status" role="status"></p>
+    <p class="muted center" id="focus-week"></p>
+  </section>
+
+  <!-- BREATHE -->
+  <section class="view" id="view-breathe" aria-labelledby="h-breathe" hidden>
+    <header class="page-head center">
+      <p class="eyebrow">Reset</p>
+      <h1 id="h-breathe" tabindex="-1">Breathe</h1>
+    </header>
+    <div class="orb-wrap" aria-hidden="true"><div class="orb" id="orb"></div></div>
+    <p id="phase" class="phase center" aria-live="polite">Ready when you are.</p>
+    <div class="row center">
+      <button type="button" class="primary" id="breathe-toggle">Start</button>
+    </div>
+    <p class="muted center">Box breathing: breathe in, hold, breathe out, hold. Four counts each.</p>
+  </section>
+
+  <!-- REMINDERS -->
+  <section class="view" id="view-remind" aria-labelledby="h-remind" hidden>
+    <header class="page-head">
+      <p class="eyebrow">Routine</p>
+      <h1 id="h-remind" tabindex="-1">Reminders</h1>
+      <p class="muted">Pick a time. If your browser allows notifications, you'll get one then. Reminders only fire while this page is open in a tab.</p>
+    </header>
+    <div class="card form">
+      <div class="field">
+        <label for="remind-time">Time</label>
+        <input id="remind-time" type="time" value="21:00">
+      </div>
+      <div class="row">
+        <button type="button" class="primary" id="remind-on">Turn on reminder</button>
+        <button type="button" class="ghost" id="remind-off" disabled>Turn off</button>
+      </div>
+      <p class="status" id="remind-status" role="status"></p>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="view" id="view-settings" aria-labelledby="h-settings" hidden>
+    <header class="page-head">
+      <p class="eyebrow">Preferences</p>
+      <h1 id="h-settings" tabindex="-1">Settings</h1>
+    </header>
+
+    <form id="settings-form" class="card form" novalidate>
+      <h2 class="card-title">Goals</h2>
+      <div class="grid-2">
+        <div class="field">
+          <label for="goal-focus">Focus minutes per week</label>
+          <input id="goal-focus" type="number" min="0" max="2000" step="5">
+          <p class="err" id="err-goal-focus"></p>
+        </div>
+        <div class="field">
+          <label for="goal-habit">Habit completions per week</label>
+          <input id="goal-habit" type="number" min="0" max="500" step="1">
+          <p class="err" id="err-goal-habit"></p>
+        </div>
+      </div>
+      <div class="actions">
+        <button type="submit" class="primary">Save goals</button>
+        <p class="status" id="settings-status" role="status"></p>
+      </div>
+    </form>
+
+    <div class="card form">
+      <h2 class="card-title">Appearance</h2>
+      <fieldset class="field">
+        <legend>Colour palette</legend>
+        <div class="palettes" role="group" aria-label="Colour palette">
+          <button type="button" data-palette="sunset" aria-label="Sunset palette" aria-pressed="true" class="swatch sunset"></button>
+          <button type="button" data-palette="lagoon" aria-label="Lagoon palette" aria-pressed="false" class="swatch lagoon"></button>
+          <button type="button" data-palette="meadow" aria-label="Meadow palette" aria-pressed="false" class="swatch meadow"></button>
+        </div>
+      </fieldset>
+      <div class="field">
+        <label for="theme">Theme</label>
+        <select id="theme">
+          <option value="system">Match my device</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card form">
+      <h2 class="card-title">Your data</h2>
+      <p class="muted">Export everything as a file you keep, or import a file from another device. An imported day replaces the same date on this device; other days are kept.</p>
+      <div class="row">
+        <button type="button" class="ghost" id="export">Export as JSON</button>
+        <label class="ghost file-btn">
+          Import JSON
+          <input id="import-file" type="file" accept="application/json,.json">
+        </label>
+      </div>
+      <p class="status" id="import-status" role="status"></p>
+
+      <h3 class="sub">Sample data</h3>
+      <p class="muted">Adds three weeks of realistic check-ins so you can try the trends and insights. Clearing removes only sample entries.</p>
+      <div class="row">
+        <button type="button" class="ghost" id="sample-load">Load sample data</button>
+        <button type="button" class="ghost" id="sample-clear">Clear sample data</button>
+      </div>
+      <p class="status" id="data-status" role="status"></p>
+    </div>
+  </section>
+
+  <!-- HELP -->
+  <section class="view" id="view-help" aria-labelledby="h-help" hidden>
+    <header class="page-head">
+      <p class="eyebrow">Support</p>
+      <h1 id="h-help" tabindex="-1">You don't have to carry this alone</h1>
+    </header>
+    <p>If you feel unsafe or are thinking about hurting yourself, reach out now. Support is available, and people want to help.</p>
+    <ul class="support">
+      <li><strong>Emergency, anywhere in India</strong><span>Call 112</span></li>
+      <li><strong>Tele-MANAS, free, 24/7, several languages</strong><span>14416 or 1-800-891-4416</span></li>
+      <li><strong>Your college counselling centre</strong><span>Ask your hostel warden or the student affairs office how to book a session.</span></li>
+      <li><strong>Someone you trust</strong><span>A friend, family member or mentor. "I'm not okay" is enough to start.</span></li>
+    </ul>
+    <p class="muted">Outside India, search for your country's crisis helpline or call your local emergency number.</p>
+  </section>
+
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const m_logic = (() => {
+
+// Pure domain logic. No DOM, no storage, and no clock reads unless a date is passed in.
+// Everything here is unit-tested in test/logic.test.js.
+
+const MOODS = ["Rough", "Low", "Okay", "Good", "Great"];
+
+// One hue per mood. Used for the ambient background, mood chips and heatmap cells.
+const MOOD_HUES = [345, 22, 48, 150, 205];
+
+const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+const MAX_HABITS = 12;
+const MAX_FOCUS_MINUTES = 600;
+const WATER_GOAL = 8;
+
+const pad = (n) => String(n).padStart(2, "0");
+
+/* ---------- dates ---------- */
+
+/** Local calendar date as YYYY-MM-DD. */
+function dateKey(date = new Date()) {
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+function parseKey(key) {
+  const [y, m, d] = key.split("-").map(Number);
+  return new Date(y, m - 1, d);
+}
+
+/** Add whole days to a YYYY-MM-DD key, handling month and year boundaries. */
+function addDays(key, n) {
+  const d = parseKey(key);
+  return dateKey(new Date(d.getFullYear(), d.getMonth(), d.getDate() + n));
+}
+
+function weekdayOf(key) {
+  return parseKey(key).getDay();
+}
+
+const mean = (xs) => (xs.length === 0 ? null : xs.reduce((a, b) => a + b, 0) / xs.length);
+const round1 = (x) => (x === null ? null : Math.round(x * 10) / 10);
+
+/* ---------- validation ---------- */
+
+/**
+ * Validate one check-in. Returns { ok: true, value } or { ok: false, errors }.
+ * Errors map a field name to a message.
+ */
+function validateEntry(input) {
+  const errors = {};
+
+  const moodRaw = input.mood === null || input.mood === undefined || input.mood === "" ? null : Number(input.mood);
+  if (moodRaw !== null && !(Number.isInteger(moodRaw) && moodRaw >= 1 && moodRaw <= 5)) {
+    errors.mood = "Choose a mood from 1 to 5.";
+  }
+
+  const sleepRaw = input.sleep === null || input.sleep === undefined || String(input.sleep).trim() === ""
+    ? null
+    : Number(input.sleep);
+  const sleepOk = sleepRaw === null
+    || (Number.isFinite(sleepRaw) && sleepRaw >= 0 && sleepRaw <= 24 && (sleepRaw * 2) % 1 === 0);
+  if (!sleepOk) errors.sleep = "Sleep must be between 0 and 24 hours, in half-hour steps.";
+
+  const water = Number(input.water ?? 0);
+  if (!(Number.isInteger(water) && water >= 0 && water <= 30)) {
+    errors.water = "Water must be a whole number of glasses from 0 to 30.";
+  }
+
+  const focus = Number(input.focus ?? 0);
+  if (!(Number.isInteger(focus) && focus >= 0 && focus <= MAX_FOCUS_MINUTES)) {
+    errors.focus = `Focus minutes must be a whole number from 0 to ${MAX_FOCUS_MINUTES}.`;
+  }
+
+  const habits = Array.isArray(input.habits) ? input.habits : [];
+  const habitsOk = habits.length <= MAX_HABITS
+    && habits.every((h) => typeof h === "string" && h.length > 0 && h.length <= 40);
+  if (!habitsOk) errors.habits = "The habit list is not valid.";
+
+  const note = String(input.note ?? "").trim();
+  if (note.length > 1000) errors.note = "Keep notes under 1,000 characters.";
+
+  if (Object.keys(errors).length > 0) return { ok: false, errors };
+  return {
+    ok: true,
+    value: { mood: moodRaw, sleep: sleepRaw, water, focus, habits: [...new Set(habits)], note },
+  };
+}
+
+/** Defensive read of a stored record. Returns null for anything malformed. */
+function normalizeEntry(raw) {
+  if (!raw || typeof raw !== "object" || !/^\d{4}-\d{2}-\d{2}$/.test(raw.date)) return null;
+  const result = validateEntry(raw);
+  if (!result.ok) return null;
+  return { date: raw.date, ...result.value, updated: Number(raw.updated) || 0 };
+}
+
+/* ---------- streaks and summaries ---------- */
+
+/**
+ * Streak of consecutive dates ending today. If today is not in the set yet,
+ * the streak counts from yesterday, so it does not break at midnight.
+ */
+function streakFrom(keys, today) {
+  let cursor = keys.has(today) ? today : addDays(today, -1);
+  let n = 0;
+  while (keys.has(cursor)) {
+    n += 1;
+    cursor = addDays(cursor, -1);
+  }
+  return n;
+}
+
+/** Longest run of consecutive dates anywhere in the set. */
+function longestRun(keys) {
+  const sorted = [...keys].sort();
+  let best = 0;
+  let run = 0;
+  let prev = null;
+  for (const key of sorted) {
+    run = prev !== null && addDays(prev, 1) === key ? run + 1 : 1;
+    best = Math.max(best, run);
+    prev = key;
+  }
+  return best;
+}
+
+function summarize(entries, today) {
+  const keys = new Set(entries.map((e) => e.date));
+  const weekStart = addDays(today, -6);
+  return {
+    currentStreak: streakFrom(keys, today),
+    longestStreak: longestRun(keys),
+    thisWeek: entries.filter((e) => e.date >= weekStart && e.date <= today).length,
+    total: entries.length,
+    totalFocus: entries.reduce((sum, e) => sum + e.focus, 0),
+    waterDays: entries.filter((e) => e.water >= WATER_GOAL).length,
+    avgMood: round1(mean(entries.filter((e) => e.mood !== null).map((e) => e.mood))),
+    avgSleep: round1(mean(entries.filter((e) => e.sleep !== null).map((e) => e.sleep))),
+  };
+}
+
+/**
+ * Fixed-length, day-by-day series ending on endKey. Days without an entry are null,
+ * so charts show gaps instead of zeros.
+ */
+function series(entries, endKey, days) {
+  const byDate = new Map(entries.map((e) => [e.date, e]));
+  const out = [];
+  for (let i = days - 1; i >= 0; i -= 1) {
+    const date = addDays(endKey, -i);
+    const e = byDate.get(date);
+    out.push({ date, mood: e ? e.mood : null, sleep: e ? e.sleep : null, water: e ? e.water : null });
+  }
+  return out;
+}
+
+/**
+ * Calendar heatmap: columns are weeks (Sunday to Saturday), oldest first.
+ * The last column is the week containing endKey. Days after endKey are marked future.
+ */
+function heatmap(entries, endKey, weeks = 12) {
+  const byDate = new Map(entries.map((e) => [e.date, e]));
+  const thisWeekStart = addDays(endKey, -weekdayOf(endKey));
+  const firstStart = addDays(thisWeekStart, -7 * (weeks - 1));
+  const columns = [];
+  for (let c = 0; c < weeks; c += 1) {
+    const col = [];
+    for (let r = 0; r < 7; r += 1) {
+      const date = addDays(firstStart, c * 7 + r);
+      const e = byDate.get(date);
+      col.push({ date, mood: e ? e.mood : null, future: date > endKey });
+    }
+    columns.push(col);
+  }
+  return columns;
+}
+
+/* ---------- insights ---------- */
+
+/**
+ * Plain-language observations drawn from the user's own data.
+ * Each rule needs a minimum sample before it says anything, so it never overclaims.
+ */
+function insights(entries, habits) {
+  const out = [];
+
+  // Best weekday for mood.
+  const byDay = Array.from({ length: 7 }, () => []);
+  for (const e of entries) {
+    if (e.mood !== null) byDay[weekdayOf(e.date)].push(e.mood);
+  }
+  const days = byDay
+    .map((xs, i) => ({ i, n: xs.length, avg: mean(xs) }))
+    .filter((d) => d.n >= 3);
+  if (days.length >= 3) {
+    const best = days.reduce((a, b) => (b.avg > a.avg ? b : a));
+    out.push(`${WEEKDAYS[best.i]}s are your highest-mood day, averaging ${round1(best.avg)} of 5.`);
+  }
+
+  // Sleep and mood.
+  const both = entries.filter((e) => e.mood !== null && e.sleep !== null);
+  const rested = both.filter((e) => e.sleep >= 7).map((e) => e.mood);
+  const shortSleep = both.filter((e) => e.sleep < 7).map((e) => e.mood);
+  if (rested.length >= 3 && shortSleep.length >= 3) {
+    const diff = mean(rested) - mean(shortSleep);
+    if (diff >= 0.5) {
+      out.push(`Your mood averages ${round1(diff)} points higher after 7 or more hours of sleep.`);
+    }
+  }
+
+  // Habits and mood.
+  for (const h of habits) {
+    const done = [];
+    const skipped = [];
+    for (const e of entries) {
+      if (e.mood === null) continue;
+      (e.habits.includes(h.id) ? done : skipped).push(e.mood);
+    }
+    if (done.length >= 3 && skipped.length >= 3) {
+      const diff = mean(done) - mean(skipped);
+      if (diff >= 0.5) {
+        out.push(`Your mood averages ${round1(diff)} points higher on days you did "${h.name}".`);
+      }
+    }
+  }
+
+  return out.slice(0, 4);
+}
+
+/* ---------- achievements ---------- */
+
+const BADGES = [
+  { id: "first", name: "First step", hint: "Log your first check-in", hue: 150 },
+  { id: "week", name: "Week of care", hint: "Log seven days in a row", hue: 205 },
+  { id: "month", name: "Thirty days in", hint: "Log 30 check-ins", hue: 48 },
+  { id: "hydrated", name: "Hydration hero", hint: "Reach 8 glasses on five days", hue: 190 },
+  { id: "focus", name: "Deep work", hint: "Log 5 hours of focus time", hue: 22 },
+  { id: "habit", name: "Habit builder", hint: "Keep one habit going for five days", hue: 300 },
+];
+
+/** The set of badge ids that the data has earned. */
+function earnedBadges(entries, habits) {
+  const earned = new Set();
+  if (entries.length >= 1) earned.add("first");
+  if (longestRun(new Set(entries.map((e) => e.date))) >= 7) earned.add("week");
+  if (entries.length >= 30) earned.add("month");
+  if (entries.filter((e) => e.water >= WATER_GOAL).length >= 5) earned.add("hydrated");
+  if (entries.reduce((sum, e) => sum + e.focus, 0) >= 300) earned.add("focus");
+  for (const h of habits) {
+    const dates = new Set(entries.filter((e) => e.habits.includes(h.id)).map((e) => e.date));
+    if (longestRun(dates) >= 5) earned.add("habit");
+  }
+  return earned;
+}
+
+/* ---------- habits ---------- */
+
+/** Habit ids are lowercase slugs with a short random suffix, so two habits can share a name. */
+function makeHabitId(name, rand = Math.random) {
+  const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 20) || "habit";
+  return `${slug}-${Math.floor(rand() * 1e6).toString(36)}`;
+}
+
+function validHabitName(name) {
+  const trimmed = String(name ?? "").trim();
+  if (trimmed.length === 0) return { ok: false, message: "Give the habit a name." };
+  if (trimmed.length > 30) return { ok: false, message: "Keep habit names under 30 characters." };
+  return { ok: true, value: trimmed };
+}
+
+/* ======================================================================
+   Elite features: settings, scoring, weekly views, journal search,
+   import/export, sample data, routing and greetings.
+   ====================================================================== */
+
+const PALETTES = ["sunset", "lagoon", "meadow"];
+const THEMES = ["system", "light", "dark"];
+const ROUTES = ["today", "habits", "journal", "trends", "focus", "breathe", "remind", "settings", "help"];
+const DEFAULT_SETTINGS = { focusGoal: 150, habitGoal: 15, palette: "sunset", theme: "system" };
+const DAILY_FOCUS_TARGET = 25;
+const MAX_IMPORT_ENTRIES = 5000;
+const SAMPLE_NOTE = "[sample]";
+
+/** Settings are validated on the way in and on the way out, so bad values fall back to defaults. */
+function normalizeSettings(raw) {
+  const s = { ...DEFAULT_SETTINGS };
+  if (!raw || typeof raw !== "object") return s;
+  const focus = Number(raw.focusGoal);
+  if (Number.isInteger(focus) && focus >= 0 && focus <= 2000) s.focusGoal = focus;
+  const habit = Number(raw.habitGoal);
+  if (Number.isInteger(habit) && habit >= 0 && habit <= 500) s.habitGoal = habit;
+  if (PALETTES.includes(raw.palette)) s.palette = raw.palette;
+  if (THEMES.includes(raw.theme)) s.theme = raw.theme;
+  return s;
+}
+
+/** Route names come from the URL hash. Anything unknown goes to Today. */
+function resolveRoute(hash) {
+  const name = String(hash || "").replace(/^#\/?/, "");
+  return ROUTES.includes(name) ? name : "today";
+}
+
+function greeting(hour) {
+  if (hour < 5) return "Still up";
+  if (hour < 12) return "Good morning";
+  if (hour < 17) return "Good afternoon";
+  if (hour < 22) return "Good evening";
+  return "Winding down";
+}
+
+/**
+ * A 0 to 100 wellbeing score for one day.
+ * Mood 30 points, sleep 25, water 15, habits 20, focus 10.
+ * Each part is capped, so exceeding a target never pushes the score above 100.
+ */
+function wellbeingScore(entry, habitCount) {
+  if (!entry) return null;
+  let score = 0;
+  if (entry.mood !== null) score += (entry.mood / 5) * 30;
+  if (entry.sleep !== null) score += Math.min(entry.sleep / 8, 1) * 25;
+  score += Math.min(entry.water / WATER_GOAL, 1) * 15;
+  if (habitCount > 0) score += Math.min(entry.habits.length / habitCount, 1) * 20;
+  score += Math.min(entry.focus / DAILY_FOCUS_TARGET, 1) * 10;
+  return Math.round(score);
+}
+
+/** Seven days ending on endKey, for each habit. Used by the weekly grid. */
+function habitWeek(entries, habits, endKey) {
+  const byDate = new Map(entries.map((e) => [e.date, e]));
+  const days = Array.from({ length: 7 }, (_, i) => addDays(endKey, i - 6));
+  return habits.map((h) => ({
+    id: h.id,
+    name: h.name,
+    days: days.map((date) => ({ date, done: Boolean(byDate.get(date)?.habits.includes(h.id)) })),
+  }));
+}
+
+/** Percentage of the last `window` days on which the habit was done. */
+function habitRate(entries, habitId, endKey, window = 30) {
+  const byDate = new Map(entries.map((e) => [e.date, e]));
+  let done = 0;
+  for (let i = 0; i < window; i += 1) {
+    if (byDate.get(addDays(endKey, -i))?.habits.includes(habitId)) done += 1;
+  }
+  return Math.round((done / window) * 100);
+}
+
+const percent = (value, goal) => (goal === 0 ? 100 : Math.min(100, Math.round((value / goal) * 100)));
+
+/** This week's progress against the user's goals. */
+function weeklyProgress(entries, habits, settings, endKey) {
+  const start = addDays(endKey, -6);
+  const week = entries.filter((e) => e.date >= start && e.date <= endKey);
+  const habitIds = new Set(habits.map((h) => h.id));
+  const focus = week.reduce((sum, e) => sum + e.focus, 0);
+  const habitDone = week.reduce((sum, e) => sum + e.habits.filter((id) => habitIds.has(id)).length, 0);
+  return {
+    focus,
+    focusGoal: settings.focusGoal,
+    focusPct: percent(focus, settings.focusGoal),
+    habitDone,
+    habitGoal: settings.habitGoal,
+    habitPct: percent(habitDone, settings.habitGoal),
+  };
+}
+
+/** Journal search: notes only, optionally filtered by text and date range, newest first. */
+function filterNotes(entries, { query = "", from = null, to = null } = {}) {
+  const q = query.trim().toLowerCase();
+  return entries
+    .filter((e) => e.note)
+    .filter((e) => !from || e.date >= from)
+    .filter((e) => !to || e.date <= to)
+    .filter((e) => !q || e.note.toLowerCase().includes(q))
+    .sort((a, b) => (a.date < b.date ? 1 : -1));
+}
+
+function buildExport(entries, habits, settings, now = new Date()) {
+  return {
+    format: "checkin-export",
+    version: 2,
+    exportedAt: now.toISOString(),
+    settings: normalizeSettings(settings),
+    habits,
+    entries,
+  };
+}
+
+/** Validate an imported file. Nothing is trusted until it has passed every check here. */
+function parseImport(text) {
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    return { ok: false, error: "That file isn't valid JSON." };
+  }
+  if (!data || data.format !== "checkin-export" || !Array.isArray(data.entries) || !Array.isArray(data.habits)) {
+    return { ok: false, error: "That file isn't a Check-in export." };
+  }
+  if (data.entries.length > MAX_IMPORT_ENTRIES) {
+    return { ok: false, error: `Imports are limited to ${MAX_IMPORT_ENTRIES} check-ins.` };
+  }
+  const habits = data.habits
+    .filter((h) => h && typeof h.id === "string" && h.id.length > 0 && h.id.length <= 80)
+    .map((h) => ({ id: h.id, check: validHabitName(h.name) }))
+    .filter((h) => h.check.ok)
+    .map((h) => ({ id: h.id, name: h.check.value }));
+  const entries = data.entries.map((e) => normalizeEntry(e)).filter(Boolean);
+  return {
+    ok: true,
+    entries,
+    habits,
+    settings: normalizeSettings(data.settings),
+    skipped: data.entries.length - entries.length,
+  };
+}
+
+/**
+ * Deterministic sample data for demos and testing. The same inputs always give the same
+ * output. Sample notes carry a marker, so clearing sample data never touches real entries.
+ */
+function sampleEntries(endKey, habitIds, days = 21) {
+  let seed = 7;
+  const rand = () => {
+    seed = (seed * 9301 + 49297) % 233280;
+    return seed / 233280;
+  };
+  const notes = [
+    "Good study session today",
+    "Tired after the exam",
+    "Went for a long walk",
+    "Caught up with friends",
+    "Felt a bit overwhelmed",
+    "Quiet, steady day",
+  ];
+  const out = [];
+  for (let i = 1; i <= days; i += 1) {
+    if (rand() < 0.15) continue;
+    out.push(normalizeEntry({
+      date: addDays(endKey, -i),
+      mood: 1 + Math.floor(rand() * 5),
+      sleep: 5 + Math.floor(rand() * 7) * 0.5,
+      water: Math.floor(rand() * 10),
+      focus: Math.floor(rand() * 4) * 25,
+      habits: habitIds.filter(() => rand() < 0.5),
+      note: `${SAMPLE_NOTE} ${notes[Math.floor(rand() * notes.length)]}`,
+      updated: 0,
+    }));
+  }
+  return out.filter(Boolean);
+}
+
+const isSampleEntry = (e) => typeof e.note === "string" && e.note.startsWith(SAMPLE_NOTE);
+
+return { MOODS, MOOD_HUES, WEEKDAYS, MAX_HABITS, MAX_FOCUS_MINUTES, WATER_GOAL, dateKey, parseKey, addDays, weekdayOf, validateEntry, normalizeEntry, streakFrom, longestRun, summarize, series, heatmap, insights, BADGES, earnedBadges, makeHabitId, validHabitName, PALETTES, THEMES, ROUTES, DEFAULT_SETTINGS, DAILY_FOCUS_TARGET, MAX_IMPORT_ENTRIES, SAMPLE_NOTE, normalizeSettings, resolveRoute, greeting, wellbeingScore, habitWeek, habitRate, weeklyProgress, filterNotes, buildExport, parseImport, sampleEntries, isSampleEntry };
+})();
+const m_storage = (() => {
+const { normalizeEntry } = m_logic;
+// Storage adapters share one interface:
+//   getAll(), put(entry)         daily check-ins
+//   getMeta(name), setMeta(name, value)   small settings such as the habit list
+// The rest of the app never touches localStorage directly.
+
+
+
+const LOCAL_ENTRIES_KEY = "checkin.entries.v1";
+const LOCAL_META_KEY = "checkin.meta.v1";
+
+/** localStorage can throw in sandboxed frames or when disabled. Return null instead. */
+function safeStorage() {
+  try {
+    return globalThis.localStorage ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function readJSON(storage, key, fallback) {
+  try {
+    const raw = storage ? storage.getItem(key) : null;
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeJSON(storage, key, value) {
+  try {
+    if (storage) storage.setItem(key, JSON.stringify(value));
+  } catch {
+    /* quota or privacy mode: keep working from memory for this visit */
+  }
+}
+
+/** Entries kept in this browser. Falls back to memory if storage is unavailable. */
+class LocalStore {
+  constructor(storage = safeStorage()) {
+    this.storage = storage;
+    this.entries = null;
+    this.meta = null;
+  }
+
+  loadEntries() {
+    if (!this.entries) {
+      const parsed = readJSON(this.storage, LOCAL_ENTRIES_KEY, []);
+      this.entries = Array.isArray(parsed) ? parsed.map(normalizeEntry).filter(Boolean) : [];
+    }
+    return this.entries;
+  }
+
+  loadMeta() {
+    if (!this.meta) this.meta = readJSON(this.storage, LOCAL_META_KEY, {});
+    return this.meta;
+  }
+
+  async getAll() {
+    return this.loadEntries().slice();
+  }
+
+  async put(entry) {
+    const others = this.loadEntries().filter((e) => e.date !== entry.date);
+    this.entries = [...others, entry];
+    writeJSON(this.storage, LOCAL_ENTRIES_KEY, this.entries);
+    return entry;
+  }
+
+  async deleteEntry(date) {
+    this.entries = this.loadEntries().filter((e) => e.date !== date);
+    writeJSON(this.storage, LOCAL_ENTRIES_KEY, this.entries);
+  }
+
+  async getMeta(name) {
+    const value = this.loadMeta()[name];
+    return value === undefined ? null : value;
+  }
+
+  async setMeta(name, value) {
+    this.meta = { ...this.loadMeta(), [name]: value };
+    writeJSON(this.storage, LOCAL_META_KEY, this.meta);
+  }
+}
+
+/**
+ * Create the app's store. It is async so that a server-backed store could be
+ * added later without changing the calling code.
+ */
+async function createStore() {
+  return new LocalStore();
+}
+
+return { safeStorage, LocalStore, createStore };
+})();
+const m_chart = (() => {
+
+// A small SVG line chart. Null values break the line, so missing days appear as gaps.
+
+const NS = "http://www.w3.org/2000/svg";
+
+function el(tag, attrs = {}) {
+  const node = document.createElementNS(NS, tag);
+  for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, String(value));
+  return node;
+}
+
+function renderLineChart(svg, values, { min, max, label }) {
+  const W = 640;
+  const H = 180;
+  const P = { top: 12, right: 10, bottom: 12, left: 32 };
+  const innerW = W - P.left - P.right;
+  const innerH = H - P.top - P.bottom;
+  const n = values.length;
+
+  const x = (i) => P.left + (n <= 1 ? innerW / 2 : (i * innerW) / (n - 1));
+  const y = (v) => P.top + (1 - (v - min) / (max - min)) * innerH;
+
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", label);
+  svg.replaceChildren();
+
+  const title = el("title");
+  title.textContent = label;
+  svg.append(title);
+
+  for (const tick of [min, (min + max) / 2, max]) {
+    svg.append(el("line", { x1: P.left, x2: W - P.right, y1: y(tick), y2: y(tick), class: "grid" }));
+    const text = el("text", { x: P.left - 6, y: y(tick) + 4, class: "tick", "text-anchor": "end" });
+    text.textContent = String(tick);
+    svg.append(text);
+  }
+
+  let path = "";
+  let pen = false;
+  values.forEach((v, i) => {
+    if (v === null || v === undefined) {
+      pen = false;
+      return;
+    }
+    path += `${pen ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)} `;
+    pen = true;
+  });
+  if (path) svg.append(el("path", { d: path.trim(), class: "line" }));
+
+  values.forEach((v, i) => {
+    if (v === null || v === undefined) return;
+    svg.append(el("circle", { cx: x(i).toFixed(1), cy: y(v).toFixed(1), r: 3.5, class: "dot" }));
+  });
+}
+
+return { renderLineChart };
+})();
+const m_reminders = (() => {
+const { dateKey } = m_logic;
+const { safeStorage } = m_storage;
+// Reminder state is { time: "HH:MM", lastFired: "YYYY-MM-DD" | null }.
+// isDue is pure, so the scheduling rule can be tested without timers or notifications.
+
+
+
+
+const KEY = "checkin.reminder.v1";
+
+function currentHHMM(now = new Date()) {
+  return `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+}
+
+/** Due when the clock shows the chosen minute and it has not fired yet today. */
+function isDue(now, reminder) {
+  return Boolean(reminder) && reminder.time === currentHHMM(now) && reminder.lastFired !== dateKey(now);
+}
+
+function loadReminder(storage = safeStorage()) {
+  try {
+    const value = JSON.parse(storage ? storage.getItem(KEY) : "null");
+    return value && /^\d{2}:\d{2}$/.test(value.time) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveReminder(reminder, storage = safeStorage()) {
+  try {
+    if (storage) storage.setItem(KEY, JSON.stringify(reminder));
+  } catch {
+    /* storage unavailable: the reminder lasts for this page load only */
+  }
+}
+
+function clearReminder(storage = safeStorage()) {
+  try {
+    if (storage) storage.removeItem(KEY);
+  } catch {
+    /* ignore */
+  }
+}
+
+function markFired(reminder, now = new Date(), storage = safeStorage()) {
+  saveReminder({ ...reminder, lastFired: dateKey(now) }, storage);
+}
+
+return { currentHHMM, isDue, loadReminder, saveReminder, clearReminder, markFired };
+})();
+const m_timer = (() => {
+
+// A countdown that stays accurate when the tab is throttled.
+// It stores an absolute end time and recomputes the remaining seconds on every tick,
+// instead of counting ticks, so background throttling cannot make it run slow.
+
+/** Whole seconds left until endAt, never negative. */
+function remainingSeconds(endAt, now) {
+  return Math.max(0, Math.ceil((endAt - now) / 1000));
+}
+
+class FocusTimer {
+  constructor({ onTick, onDone, clock = () => Date.now() }) {
+    this.onTick = onTick;
+    this.onDone = onDone;
+    this.clock = clock;
+    this.total = 0;
+    this.remaining = 0;
+    this.endAt = null;
+    this.handle = null;
+  }
+
+  get running() {
+    return this.endAt !== null;
+  }
+
+  /** Set a new total and reset to it. Stops any run in progress. */
+  set(seconds) {
+    this.stop();
+    this.total = seconds;
+    this.remaining = seconds;
+    this.onTick(this.remaining);
+  }
+
+  start() {
+    if (this.running || this.remaining <= 0) return;
+    this.endAt = this.clock() + this.remaining * 1000;
+    this.handle = setInterval(() => this.tick(), 250);
+    this.tick();
+  }
+
+  pause() {
+    if (!this.running) return;
+    this.remaining = remainingSeconds(this.endAt, this.clock());
+    this.stop();
+    this.onTick(this.remaining);
+  }
+
+  reset() {
+    this.set(this.total);
+  }
+
+  tick() {
+    if (!this.running) return;
+    this.remaining = remainingSeconds(this.endAt, this.clock());
+    this.onTick(this.remaining);
+    if (this.remaining <= 0) {
+      this.stop();
+      this.onDone();
+    }
+  }
+
+  stop() {
+    clearInterval(this.handle);
+    this.handle = null;
+    this.endAt = null;
+  }
+}
+
+return { remainingSeconds, FocusTimer };
+})();
+const m_effects = (() => {
+
+// Visual celebrations. Each one is short, decorative and skipped entirely
+// when the system asks for reduced motion.
+
+const reducedMotion = () => Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+
+/** A burst of confetti across the viewport. Cleans up after itself. */
+function confetti(count = 70) {
+  if (reducedMotion()) return;
+  const layer = document.createElement("div");
+  layer.className = "confetti";
+  layer.setAttribute("aria-hidden", "true");
+
+  const colours = ["var(--accent)", "var(--accent-2)", "var(--accent-3)", "var(--hi)"];
+  for (let i = 0; i < count; i += 1) {
+    const piece = document.createElement("i");
+    piece.style.left = `${Math.random() * 100}%`;
+    piece.style.background = colours[i % colours.length];
+    piece.style.setProperty("--dx", `${(Math.random() - 0.5) * 240}px`);
+    piece.style.setProperty("--rot", `${Math.random() * 720 - 360}deg`);
+    piece.style.setProperty("--dur", `${1.6 + Math.random() * 1.4}s`);
+    piece.style.animationDelay = `${Math.random() * 0.4}s`;
+    layer.append(piece);
+  }
+  document.body.append(layer);
+  setTimeout(() => layer.remove(), 3200);
+}
+
+return { confetti };
+})();
+(() => {
+const { MOODS, MOOD_HUES, WEEKDAYS, BADGES, MAX_HABITS, MAX_FOCUS_MINUTES, DEFAULT_SETTINGS, ROUTES, PALETTES, THEMES, DAILY_FOCUS_TARGET, SAMPLE_NOTE, dateKey, addDays, weekdayOf, validateEntry, summarize, series, heatmap, insights, earnedBadges, makeHabitId, validHabitName, normalizeSettings, resolveRoute, greeting, wellbeingScore, habitWeek, habitRate, weeklyProgress, filterNotes, buildExport, parseImport, sampleEntries, isSampleEntry } = m_logic;
+const { createStore, LocalStore } = m_storage;
+const { renderLineChart } = m_chart;
+const { loadReminder, saveReminder, clearReminder, isDue, currentHHMM, markFired } = m_reminders;
+const { FocusTimer } = m_timer;
+const { confetti } = m_effects;
+
+
+
+
+
+
+
+/* ======================================================================
+   Helpers and safety nets
+   ====================================================================== */
+
+const $ = (id) => document.getElementById(id);
+const $$ = (selector) => [...document.querySelectorAll(selector)];
+const pad2 = (n) => String(n).padStart(2, "0");
+const RING = 2 * Math.PI * 96;
+const PHASES = [["Breathe in", 4], ["Hold", 4], ["Breathe out", 4], ["Hold", 4]];
+const DEFAULT_HABITS = ["Walk", "Read", "Call someone"];
+const FIELD_ERRORS = { mood: "err-mood", sleep: "err-sleep", note: "err-note" };
+const VIEW_HEADINGS = {
+  today: "hello", habits: "h-habits", journal: "h-journal", trends: "h-trends", focus: "h-focus",
+  breathe: "h-breathe", remind: "h-remind", settings: "h-settings", help: "h-help",
+};
+
+/** Attach a listener if the element exists. A missing element is logged, not fatal. */
+function on(id, eventName, handler) {
+  const el = $(id);
+  if (el) el.addEventListener(eventName, handler);
+  else console.error(`Missing element #${id}; ${eventName} listener not attached.`);
+}
+
+/** No form in this app may reload the page. Form handlers still run before this. */
+document.addEventListener("submit", (event) => event.preventDefault());
+
+/** Unexpected errors are shown on the page rather than failing silently. */
+window.addEventListener("error", (event) => {
+  say("storage-status", "Something went wrong. Reload the page to try again.");
+  console.error(event.error || event.message);
+});
+
+const state = {
+  store: null,
+  entries: [],
+  habits: [],
+  settings: { ...DEFAULT_SETTINGS },
+  mood: 0,
+  water: 0,
+  ready: false,
+};
+
+const today = () => dateKey();
+const entryFor = (date) => state.entries.find((e) => e.date === date) ?? null;
+const blankEntry = (date) => ({ date, mood: null, sleep: null, water: 0, focus: 0, habits: [], note: "" });
+const say = (id, text) => { const el = $(id); if (el) el.textContent = text; };
+
+function notify(text) {
+  const t = $("toast");
+  t.textContent = text;
+  t.classList.add("show");
+  clearTimeout(notify.timer);
+  notify.timer = setTimeout(() => t.classList.remove("show"), 3200);
+}
+
+/** Every write goes through here, so badge celebrations happen in one place. */
+async function persist(entry) {
+  const before = earnedBadges(state.entries, state.habits);
+  await state.store.put(entry);
+  state.entries = state.entries.filter((e) => e.date !== entry.date).concat(entry);
+  const after = earnedBadges(state.entries, state.habits);
+  const fresh = BADGES.filter((b) => after.has(b.id) && !before.has(b.id));
+  if (fresh.length > 0) {
+    confetti();
+    notify(`Badge unlocked: ${fresh.map((b) => b.name).join(", ")}`);
+  }
+}
+
+async function readMeta(name) {
+  try {
+    return await state.store.getMeta(name);
+  } catch {
+    return null;
+  }
+}
+
+/* ======================================================================
+   Routing
+   ====================================================================== */
+
+function render() {
+  const route = resolveRoute(location.hash);
+  for (const r of ROUTES) $("view-" + r).hidden = r !== route;
+  $$(".nav a").forEach((a) => {
+    if (a.dataset.route === route) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  });
+  const link = $$(".nav a").find((a) => a.dataset.route === route);
+  document.title = `${link ? link.textContent : "Check-in"} · Check-in`;
+
+  if (route === "today") renderToday();
+  if (route === "habits") renderHabits();
+  if (route === "journal") renderJournal();
+  if (route === "trends") renderTrends();
+  if (route === "focus") renderFocusSide();
+  if (route === "settings") renderSettings();
+
+  const heading = $(VIEW_HEADINGS[route]);
+  if (heading && state.ready) heading.focus({ preventScroll: true });
+}
+
+/* ======================================================================
+   Appearance
+   ====================================================================== */
+
+function applySettings() {
+  const { palette, theme } = state.settings;
+  document.documentElement.dataset.palette = PALETTES.includes(palette) ? palette : "sunset";
+  if (THEMES.includes(theme) && theme !== "system") document.documentElement.dataset.theme = theme;
+  else document.documentElement.removeAttribute("data-theme");
+  $$("[data-palette]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.palette === palette)));
+}
+
+function setMoodHue(mood) {
+  document.documentElement.style.setProperty("--mood-h", String(mood ? MOOD_HUES[mood - 1] : 260));
+}
+
+/** A stable hue per habit, so each habit keeps its colour. */
+function habitHue(id) {
+  let h = 0;
+  for (const c of id) h = (h * 31 + c.charCodeAt(0)) % 360;
+  return h;
+}
+
+async function saveSettings(next) {
+  state.settings = normalizeSettings(next);
+  applySettings();
+  try {
+    await state.store.setMeta("settings", state.settings);
+    return true;
+  } catch {
+    notify("Couldn't save settings on this device.");
+    return false;
+  }
+}
+
+/* ======================================================================
+   Today
+   ====================================================================== */
+
+function buildMoods() {
+  const box = $("moods");
+  box.replaceChildren();
+  MOODS.forEach((label, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = label;
+    b.dataset.value = String(i + 1);
+    b.style.setProperty("--h", String(MOOD_HUES[i]));
+    b.setAttribute("role", "radio");
+    b.setAttribute("aria-checked", "false");
+    b.addEventListener("click", () => {
+      state.mood = i + 1;
+      paintMoods();
+      setMoodHue(state.mood);
+    });
+    box.append(b);
+  });
+}
+
+function paintMoods() {
+  $$("#moods button").forEach((b) => {
+    b.setAttribute("aria-checked", String(Number(b.dataset.value) === state.mood));
+  });
+}
+
+function paintWater() {
+  say("water-n", String(state.water));
+}
+
+function renderHabitChecks(checked) {
+  const list = $("habit-list");
+  list.replaceChildren();
+  if (state.habits.length === 0) {
+    const p = document.createElement("p");
+    p.className = "muted";
+    p.textContent = "No habits yet. Add some on the Habits page.";
+    list.append(p);
+    return;
+  }
+  for (const h of state.habits) {
+    const label = document.createElement("label");
+    label.className = "habit";
+    label.style.setProperty("--h", String(habitHue(h.id)));
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.value = h.id;
+    input.checked = checked.has(h.id);
+    const dot = document.createElement("span");
+    dot.className = "dot";
+    dot.setAttribute("aria-hidden", "true");
+    const text = document.createElement("span");
+    text.textContent = h.name;
+    label.append(input, dot, text);
+    list.append(label);
+  }
+}
+
+function checkedHabitIds() {
+  return $$("#habit-list input:checked").map((i) => i.value);
+}
+
+function fillForm(entry) {
+  state.mood = entry && entry.mood ? entry.mood : 0;
+  state.water = entry ? entry.water : 0;
+  $("sleep").value = entry && entry.sleep !== null ? String(entry.sleep) : "";
+  $("note").value = entry ? entry.note : "";
+  paintMoods();
+  paintWater();
+  setMoodHue(state.mood);
+  renderHabitChecks(new Set(entry ? entry.habits : []));
+}
+
+function clearFormErrors() {
+  Object.values(FIELD_ERRORS).forEach((id) => say(id, ""));
+  say("form-status", "");
+}
+
+function showFormErrors(errors) {
+  for (const [field, message] of Object.entries(errors)) {
+    if (FIELD_ERRORS[field]) say(FIELD_ERRORS[field], message);
+    else say("form-status", message);
+  }
+}
+
+function scoreLabel(score) {
+  if (score >= 80) return "An excellent day. Keep it going.";
+  if (score >= 55) return "A solid day.";
+  if (score >= 30) return "A gentler day. That counts too.";
+  return "A hard day. Be kind to yourself.";
+}
+
+function renderToday() {
+  const now = new Date();
+  say("hello", greeting(now.getHours()));
+  say("today-date", now.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" }));
+
+  const score = wellbeingScore(entryFor(today()), state.habits.length);
+  $("score-ring-bar").style.strokeDashoffset = String(RING * (1 - (score ?? 0) / 100));
+  say("score-value", score === null ? "–" : String(score));
+  say("score-label", score === null ? "Log today to see your score." : scoreLabel(score));
+
+  const s = summarize(state.entries, today());
+  say("stat-streak", `${s.currentStreak} ${s.currentStreak === 1 ? "day" : "days"}`);
+  const weekCount = state.entries.filter((e) => e.date >= addDays(today(), -6)).length;
+  say("stat-week", `${weekCount} of 7`);
+  const wp = weeklyProgress(state.entries, state.habits, state.settings, today());
+  say("stat-focus", `${wp.focus} of ${state.settings.focusGoal} min`);
+}
+
+on("w-minus", "click", () => {
+  state.water = Math.max(0, state.water - 1);
+  paintWater();
+});
+
+on("w-plus", "click", () => {
+  state.water = Math.min(30, state.water + 1);
+  paintWater();
+});
+
+on("checkin", "submit", async () => {
+  if (!state.ready) return;
+  clearFormErrors();
+  const existing = entryFor(today());
+  const result = validateEntry({
+    mood: state.mood || null,
+    sleep: $("sleep").value,
+    water: state.water,
+    note: $("note").value,
+    habits: checkedHabitIds(),
+    focus: existing ? existing.focus : 0,
+  });
+  if (!result.ok) {
+    showFormErrors(result.errors);
+    return;
+  }
+  $("save").disabled = true;
+  say("form-status", "Saving…");
+  try {
+    await persist({ date: today(), ...result.value, updated: Date.now() });
+    say("form-status", "Saved for today.");
+    renderToday();
+  } catch (error) {
+    console.error(error);
+    say("form-status", "Couldn't save. Your entry is still here, so try again.");
+  } finally {
+    $("save").disabled = false;
+  }
+});
+
+/* ======================================================================
+   Habits
+   ====================================================================== */
+
+function renderHabits() {
+  const days = Array.from({ length: 7 }, (_, i) => addDays(today(), i - 6));
+
+  const head = $("grid-head");
+  head.replaceChildren();
+  const nameTh = document.createElement("th");
+  nameTh.scope = "col";
+  nameTh.textContent = "Habit";
+  const rateTh = document.createElement("th");
+  rateTh.scope = "col";
+  rateTh.className = "num";
+  rateTh.textContent = "30-day";
+  head.append(nameTh, rateTh);
+  for (const date of days) {
+    const th = document.createElement("th");
+    th.scope = "col";
+    th.textContent = `${WEEKDAYS[weekdayOf(date)].slice(0, 3)} ${Number(date.slice(8))}`;
+    head.append(th);
+  }
+
+  const body = $("habit-grid-body");
+  body.replaceChildren();
+  for (const row of habitWeek(state.entries, state.habits, today())) {
+    const tr = document.createElement("tr");
+    const th = document.createElement("th");
+    th.scope = "row";
+    const cell = document.createElement("div");
+    cell.className = "habit-name-cell";
+    cell.style.setProperty("--h", String(habitHue(row.id)));
+    const dot = document.createElement("span");
+    dot.className = "dot";
+    dot.setAttribute("aria-hidden", "true");
+    const name = document.createElement("span");
+    name.textContent = row.name;
+    cell.append(dot, name);
+    th.append(cell);
+
+    const rate = document.createElement("td");
+    rate.className = "rate";
+    rate.textContent = `${habitRate(state.entries, row.id, today())}%`;
+    tr.append(th, rate);
+
+    for (const day of row.days) {
+      const td = document.createElement("td");
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "day-toggle";
+      btn.style.setProperty("--h", String(habitHue(row.id)));
+      btn.setAttribute("aria-pressed", String(day.done));
+      const label = `${row.name}, ${WEEKDAYS[weekdayOf(day.date)]} ${day.date}: ${day.done ? "done" : "not done"}`;
+      btn.setAttribute("aria-label", label);
+      btn.title = label;
+      btn.addEventListener("click", () => toggleHabit(row.id, day.date));
+      td.append(btn);
+      tr.append(td);
+    }
+    body.append(tr);
+  }
+
+  $("habit-grid-empty").hidden = state.habits.length > 0;
+  say("habit-count", `${state.habits.length} of ${MAX_HABITS} habits`);
+  renderHabitManager();
+}
+
+function renderHabitManager() {
+  const list = $("habit-manage");
+  list.replaceChildren();
+  for (const h of state.habits) {
+    const li = document.createElement("li");
+    const name = document.createElement("span");
+    name.textContent = h.name;
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "link";
+    remove.textContent = "Remove";
+    remove.setAttribute("aria-label", `Remove habit ${h.name}`);
+    remove.addEventListener("click", () => removeHabit(h.id));
+    li.append(name, remove);
+    list.append(li);
+  }
+}
+
+async function saveHabits(list) {
+  state.habits = list;
+  try {
+    await state.store.setMeta("habits", list);
+    return true;
+  } catch {
+    notify("Couldn't save your habit list on this device.");
+    return false;
+  }
+}
+
+async function toggleHabit(habitId, date) {
+  if (!state.ready) return;
+  const base = entryFor(date) ?? blankEntry(date);
+  const done = base.habits.includes(habitId);
+  const habits = done ? base.habits.filter((x) => x !== habitId) : [...base.habits, habitId];
+  try {
+    await persist({ ...base, habits, updated: Date.now() });
+    if (date === today()) {
+      const box = $("habit-list").querySelector(`input[value="${habitId}"]`);
+      if (box) box.checked = !done;
+    }
+    renderHabits();
+    renderToday();
+  } catch (error) {
+    console.error(error);
+    notify("Couldn't update that habit. Try again.");
+  }
+}
+
+async function removeHabit(id) {
+  const keep = new Set(checkedHabitIds());
+  keep.delete(id);
+  await saveHabits(state.habits.filter((h) => h.id !== id));
+  renderHabitChecks(keep);
+  renderHabits();
+}
+
+on("habit-add", "submit", async (event) => {
+  event.preventDefault();
+  if (!state.ready) {
+    say("habit-status", "Still loading. Try again in a moment.");
+    return;
+  }
+  const check = validHabitName($("habit-name").value);
+  if (!check.ok) {
+    say("habit-status", check.message);
+    return;
+  }
+  if (state.habits.length >= MAX_HABITS) {
+    say("habit-status", `You can track up to ${MAX_HABITS} habits.`);
+    return;
+  }
+  const saved = await saveHabits([...state.habits, { id: makeHabitId(check.value), name: check.value }]);
+  if (!saved) return;
+  $("habit-name").value = "";
+  say("habit-status", `Added "${check.value}".`);
+  renderHabitChecks(new Set(checkedHabitIds()));
+  renderHabits();
+});
+
+/* ======================================================================
+   Journal
+   ====================================================================== */
+
+function renderJournal() {
+  const items = filterNotes(state.entries, {
+    query: $("journal-q").value,
+    from: $("journal-from").value || null,
+    to: $("journal-to").value || null,
+  });
+  const list = $("journal-list");
+  list.replaceChildren();
+  for (const e of items) {
+    const li = document.createElement("li");
+    li.style.setProperty("--h", String(e.mood ? MOOD_HUES[e.mood - 1] : 260));
+
+    const meta = document.createElement("div");
+    meta.className = "journal-meta";
+    const when = document.createElement("strong");
+    when.textContent = `${WEEKDAYS[weekdayOf(e.date)]}, ${e.date}`;
+    const mood = document.createElement("span");
+    mood.textContent = e.mood ? MOODS[e.mood - 1] : "No mood logged";
+    meta.append(when, mood);
+    if (e.sleep !== null) {
+      const sleep = document.createElement("span");
+      sleep.textContent = `${e.sleep} h sleep`;
+      meta.append(sleep);
+    }
+    if (isSampleEntry(e)) {
+      const tag = document.createElement("span");
+      tag.textContent = "sample";
+      meta.append(tag);
+    }
+
+    const note = document.createElement("p");
+    note.className = "journal-note";
+    note.textContent = e.note;
+    li.append(meta, note);
+    list.append(li);
+  }
+  say("journal-count", `${items.length} ${items.length === 1 ? "note" : "notes"}`);
+  $("journal-empty").hidden = items.length > 0;
+}
+
+["journal-q", "journal-from", "journal-to"].forEach((id) => on(id, "input", renderJournal));
+
+/* ======================================================================
+   Trends
+   ====================================================================== */
+
+function setMeter(id, pct) {
+  const bar = $(id);
+  bar.style.width = `${pct}%`;
+  bar.parentElement.setAttribute("aria-valuenow", String(pct));
+}
+
+function renderTrends() {
+  const endKey = today();
+  const s = summarize(state.entries, endKey);
+  const wp = weeklyProgress(state.entries, state.habits, state.settings, endKey);
+
+  const rows = [
+    ["Current streak", `${s.currentStreak} ${s.currentStreak === 1 ? "day" : "days"}`],
+    ["Longest streak", `${s.longestStreak} ${s.longestStreak === 1 ? "day" : "days"}`],
+    ["Average mood", s.avgMood === null ? "No data yet" : `${s.avgMood} of 5`],
+    ["Average sleep", s.avgSleep === null ? "No data yet" : `${s.avgSleep} hours`],
+    ["Focus time, all", `${(s.totalFocus / 60).toFixed(1)} hours`],
+    ["Days at water goal", `${s.waterDays}`],
+  ];
+  const dl = $("stats");
+  dl.replaceChildren();
+  for (const [term, value] of rows) {
+    const div = document.createElement("div");
+    const dt = document.createElement("dt");
+    dt.textContent = term;
+    const dd = document.createElement("dd");
+    dd.textContent = value;
+    div.append(dt, dd);
+    dl.append(div);
+  }
+
+  setMeter("meter-focus", wp.focusPct);
+  setMeter("meter-habit", wp.habitPct);
+
+  const box = $("heatmap");
+  box.replaceChildren();
+  for (const week of heatmap(state.entries, endKey, 12)) {
+    const column = document.createElement("div");
+    column.className = "column";
+    for (const cell of week) {
+      const span = document.createElement("span");
+      span.className = "cell";
+      if (cell.future) {
+        span.classList.add("future");
+      } else {
+        const label = cell.mood ? MOODS[cell.mood - 1] : "no check-in";
+        if (cell.mood) span.style.background = `hsl(${MOOD_HUES[cell.mood - 1]} 85% 58%)`;
+        span.title = `${cell.date}: ${label}`;
+        span.setAttribute("role", "img");
+        span.setAttribute("aria-label", `${cell.date}: ${label}`);
+      }
+      column.append(span);
+    }
+    box.append(column);
+  }
+
+  const points = series(state.entries, endKey, 30);
+  renderLineChart($("chart-mood"), points.map((p) => p.mood), { min: 1, max: 5, label: "Mood, last 30 days" });
+  renderLineChart($("chart-sleep"), points.map((p) => p.sleep), { min: 0, max: 12, label: "Sleep hours, last 30 days" });
+  say("trend-empty", state.entries.length === 0 ? "No check-ins yet. Save today, or load sample data in Settings." : "");
+
+  const earned = earnedBadges(state.entries, state.habits);
+  const badges = $("badges");
+  badges.replaceChildren();
+  for (const b of BADGES) {
+    const li = document.createElement("li");
+    li.className = "badge" + (earned.has(b.id) ? "" : " locked");
+    li.style.setProperty("--h", String(b.hue));
+    const name = document.createElement("strong");
+    name.textContent = b.name;
+    const hint = document.createElement("span");
+    hint.textContent = earned.has(b.id) ? "Earned" : b.hint;
+    li.append(name, hint);
+    badges.append(li);
+  }
+
+  const list = $("insights");
+  list.replaceChildren();
+  const notes = insights(state.entries, state.habits);
+  for (const note of notes) {
+    const li = document.createElement("li");
+    li.textContent = note;
+    list.append(li);
+  }
+  say("insights-empty", notes.length === 0 ? "Patterns appear after a few weeks of check-ins." : "");
+}
+
+/* ======================================================================
+   Focus
+   ====================================================================== */
+
+function paintFocus(remaining) {
+  const total = focusTimer.total || 1;
+  $("ring-bar").style.strokeDashoffset = String(RING * (1 - remaining / total));
+  say("focus-time", `${pad2(Math.floor(remaining / 60))}:${pad2(remaining % 60)}`);
+  let label = "Start";
+  if (focusTimer.running) label = "Pause";
+  else if (remaining > 0 && remaining < total) label = "Resume";
+  say("focus-toggle", label);
+}
+
+function renderFocusSide() {
+  const wp = weeklyProgress(state.entries, state.habits, state.settings, today());
+  say("focus-week", `${wp.focus} of ${state.settings.focusGoal} focus minutes this week`);
+}
+
+async function logFocus(minutes) {
+  const base = entryFor(today()) ?? blankEntry(today());
+  const focus = Math.min(MAX_FOCUS_MINUTES, base.focus + minutes);
+  try {
+    await persist({ ...base, focus, updated: Date.now() });
+    say("focus-status", `Session complete. ${minutes} minutes added to today.`);
+    renderFocusSide();
+  } catch (error) {
+    console.error(error);
+    say("focus-status", "The session finished, but it couldn't be saved. Try again later.");
+  }
+}
+
+const focusTimer = new FocusTimer({
+  onTick: paintFocus,
+  onDone: () => {
+    say("focus-status", "Time is up. Logging your session…");
+    confetti();
+    logFocus(Math.round(focusTimer.total / 60));
+    focusTimer.reset();
+    paintFocus(focusTimer.remaining);
+  },
+});
+
+$$("[data-minutes]").forEach((b) => {
+  b.addEventListener("click", () => {
+    const minutes = Number(b.dataset.minutes);
+    focusTimer.set(minutes * 60);
+    $$("[data-minutes]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    say("focus-status", `Ready. A ${minutes}-minute session.`);
+  });
+});
+
+on("focus-toggle", "click", () => {
+  if (focusTimer.running) {
+    focusTimer.pause();
+    say("focus-status", "Paused.");
+    return;
+  }
+  if (focusTimer.remaining <= 0) focusTimer.reset();
+  focusTimer.start();
+  say("focus-status", "Focusing. Stay with it.");
+});
+
+on("focus-reset", "click", () => {
+  focusTimer.reset();
+  say("focus-status", "Reset.");
+});
+
+/* ======================================================================
+   Breathing
+   ====================================================================== */
+
+let breathTimer = null;
+let breathStep = 0;
+let breathing = false;
+
+function tickBreath() {
+  const [label, seconds] = PHASES[breathStep];
+  $("orb").classList.toggle("big", breathStep < 2);
+  say("phase", `${label}, ${seconds} seconds`);
+  breathStep = (breathStep + 1) % PHASES.length;
+  breathTimer = setTimeout(tickBreath, seconds * 1000);
+}
+
+function stopBreath() {
+  breathing = false;
+  clearTimeout(breathTimer);
+  $("orb").classList.remove("big");
+  say("breathe-toggle", "Start");
+  say("phase", "Paused. Start again whenever you like.");
+}
+
+on("breathe-toggle", "click", () => {
+  if (breathing) {
+    stopBreath();
+    return;
+  }
+  breathing = true;
+  breathStep = 0;
+  say("breathe-toggle", "Stop");
+  tickBreath();
+});
+
+/* ======================================================================
+   Reminders
+   ====================================================================== */
+
+const notificationsSupported = () => "Notification" in window;
+const notificationsAllowed = () => notificationsSupported() && Notification.permission === "granted";
+
+function paintReminder() {
+  const r = loadReminder();
+  $("remind-time").value = r ? r.time : "21:00";
+  say("remind-on", r ? "Update reminder" : "Turn on reminder");
+  $("remind-off").disabled = !r;
+  if (!r) {
+    say("remind-status", "No reminder set.");
+    return;
+  }
+  let text = `Reminder set for ${r.time}.`;
+  if (!notificationsAllowed()) text += " Notifications are off, so you'll see a message on this page instead.";
+  say("remind-status", text);
+}
+
+on("remind-on", "click", async () => {
+  const time = $("remind-time").value;
+  if (!time) {
+    say("remind-status", "Pick a time first.");
+    return;
+  }
+  if (notificationsSupported() && Notification.permission === "default") {
+    try {
+      await Notification.requestPermission();
+    } catch {
+      /* dismissed: the on-page message still works */
+    }
+  }
+  saveReminder({ time, lastFired: null });
+  paintReminder();
+});
+
+on("remind-off", "click", () => {
+  clearReminder();
+  paintReminder();
+});
+
+setInterval(() => {
+  const r = loadReminder();
+  if (!isDue(new Date(), r)) return;
+  markFired(r);
+  say("remind-status", `Time for your check-in (${currentHHMM()}). How has today felt?`);
+  notify("Time for your check-in");
+  if (notificationsAllowed()) {
+    try {
+      new Notification("Time for your check-in", { body: "How has today felt?" });
+    } catch {
+      /* some browsers block notifications in embedded frames */
+    }
+  }
+}, 20000);
+
+/* ======================================================================
+   Settings
+   ====================================================================== */
+
+function renderSettings() {
+  $("goal-focus").value = String(state.settings.focusGoal);
+  $("goal-habit").value = String(state.settings.habitGoal);
+  $("theme").value = state.settings.theme;
+  applySettings();
+}
+
+on("settings-form", "submit", async () => {
+  if (!state.ready) return;
+  const errors = {};
+  const focusGoal = Number($("goal-focus").value);
+  const habitGoal = Number($("goal-habit").value);
+  if (!Number.isInteger(focusGoal) || focusGoal < 0 || focusGoal > 2000) errors.focus = "Use a whole number from 0 to 2000.";
+  if (!Number.isInteger(habitGoal) || habitGoal < 0 || habitGoal > 500) errors.habit = "Use a whole number from 0 to 500.";
+  say("err-goal-focus", errors.focus ?? "");
+  say("err-goal-habit", errors.habit ?? "");
+  if (Object.keys(errors).length > 0) return;
+  const ok = await saveSettings({ ...state.settings, focusGoal, habitGoal });
+  if (ok) say("settings-status", "Goals saved.");
+});
+
+$$("[data-palette]").forEach((b) => {
+  b.addEventListener("click", async () => {
+    if (!state.ready) return;
+    await saveSettings({ ...state.settings, palette: b.dataset.palette });
+  });
+});
+
+on("theme", "change", async (event) => {
+  if (!state.ready) return;
+  await saveSettings({ ...state.settings, theme: event.target.value });
+});
+
+on("export", "click", () => {
+  const payload = buildExport(state.entries, state.habits, state.settings);
+  const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `checkin-${today()}.json`;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+  say("import-status", "Your export is downloading.");
+});
+
+on("import-file", "change", async (event) => {
+  const input = event.target;
+  const file = input.files && input.files[0];
+  input.value = "";
+  if (!file || !state.ready) return;
+  if (file.size > 2_000_000) {
+    say("import-status", "That file is too large. Exports are normally well under 2 MB.");
+    return;
+  }
+  const result = parseImport(await file.text());
+  if (!result.ok) {
+    say("import-status", result.error);
+    return;
+  }
+  try {
+    const known = new Set(state.habits.map((h) => h.id));
+    await saveHabits([...state.habits, ...result.habits.filter((h) => !known.has(h.id))]);
+    for (const entry of result.entries) await state.store.put(entry);
+    state.entries = await state.store.getAll();
+    await saveSettings(result.settings);
+    const note = result.skipped ? `, skipped ${result.skipped} invalid` : "";
+    say("import-status", `Imported ${result.entries.length} check-ins${note}. Days that already existed were replaced.`);
+    renderToday();
+    renderHabits();
+  } catch (error) {
+    console.error(error);
+    say("import-status", "The import stopped partway. Check your data, then try again.");
+  }
+});
+
+on("sample-load", "click", async () => {
+  if (!state.ready) return;
+  const samples = sampleEntries(today(), state.habits.map((h) => h.id), 21).filter((s) => !entryFor(s.date));
+  if (samples.length === 0) {
+    say("data-status", "Sample data is already loaded.");
+    return;
+  }
+  try {
+    for (const s of samples) await state.store.put(s);
+    state.entries = await state.store.getAll();
+    say("data-status", `Added ${samples.length} sample days. Open Trends to see them.`);
+    renderToday();
+  } catch (error) {
+    console.error(error);
+    say("data-status", "Couldn't add the sample data. Try again.");
+  }
+});
+
+on("sample-clear", "click", async () => {
+  if (!state.ready) return;
+  const samples = state.entries.filter(isSampleEntry);
+  if (samples.length === 0) {
+    say("data-status", "There is no sample data to clear.");
+    return;
+  }
+  try {
+    for (const s of samples) await state.store.deleteEntry(s.date);
+    state.entries = await state.store.getAll();
+    say("data-status", `Removed ${samples.length} sample days. Your own check-ins are untouched.`);
+    renderToday();
+  } catch (error) {
+    console.error(error);
+    say("data-status", "Couldn't remove the sample data. Try again.");
+  }
+});
+
+/* ======================================================================
+   Start-up
+   ====================================================================== */
+
+async function loadHabits() {
+  try {
+    const saved = await state.store.getMeta("habits");
+    if (Array.isArray(saved)) return saved;
+  } catch {
+    /* fall through to the defaults */
+  }
+  const defaults = DEFAULT_HABITS.map((name) => ({ id: makeHabitId(name), name }));
+  state.habits = defaults;
+  try {
+    await state.store.setMeta("habits", defaults);
+  } catch {
+    /* kept in memory for this visit */
+  }
+  return defaults;
+}
+
+async function init() {
+  buildMoods();
+  say("storage-status", "Connecting…");
+
+  state.store = await createStore();
+  try {
+    state.entries = await state.store.getAll();
+  } catch (error) {
+    console.error(error);
+    state.store = new LocalStore();
+    state.entries = await state.store.getAll();
+  }
+  state.habits = await loadHabits();
+  state.settings = normalizeSettings(await readMeta("settings"));
+  applySettings();
+
+  say("storage-status", "Your check-ins are saved in this browser.");
+
+  state.ready = true;
+  $("save").disabled = false;
+  fillForm(entryFor(today()));
+  focusTimer.set(25 * 60);
+  paintReminder();
+  window.addEventListener("hashchange", render);
+  render();
+}
+
+init().catch((error) => {
+  console.error(error);
+  say("storage-status", "Something went wrong loading your check-ins. Reload the page to try again.");
+});
+
+})();
+</script>
+</body>
+</html>

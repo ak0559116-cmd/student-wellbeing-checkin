@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en" data-palette="sunset">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="A personal wellbeing workspace for students: daily check-ins, habits, focus sessions, journal, trends, insights and goals.">
+<title>Check-in · Student wellbeing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="ambient" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="brand">
+    <span class="mark" aria-hidden="true"></span>
+    <span class="brand-name">Check-in</span>
+  </div>
+  <p class="status-line" id="storage-status" role="status">Starting…</p>
+</header>
+
+<nav class="nav" aria-label="Main">
+  <a href="#today" data-route="today">Today</a>
+  <a href="#habits" data-route="habits">Habits</a>
+  <a href="#journal" data-route="journal">Journal</a>
+  <a href="#trends" data-route="trends">Trends</a>
+  <a href="#focus" data-route="focus">Focus</a>
+  <a href="#breathe" data-route="breathe">Breathe</a>
+  <a href="#remind" data-route="remind">Reminders</a>
+  <a href="#settings" data-route="settings">Settings</a>
+  <a href="#help" data-route="help">Get help</a>
+</nav>
+
+<main id="main" tabindex="-1">
+
+  <!-- TODAY -->
+  <section class="view" id="view-today" aria-labelledby="hello">
+    <header class="page-head">
+      <p class="eyebrow" id="today-date"></p>
+      <h1 id="hello" tabindex="-1">Today</h1>
+    </header>
+
+    <div class="dash">
+      <article class="card score-card">
+        <div class="ring-wrap small">
+          <svg class="ring" viewBox="0 0 220 220" aria-hidden="true">
+            <circle class="ring-track" cx="110" cy="110" r="96"></circle>
+            <circle class="ring-bar" id="score-ring-bar" cx="110" cy="110" r="96"></circle>
+          </svg>
+          <p class="ring-value" id="score-value">–</p>
+        </div>
+        <h2 class="card-title">Wellbeing score</h2>
+        <p class="muted" id="score-label">Log today to see your score.</p>
+      </article>
+
+      <div class="stat-grid">
+        <div class="card stat"><span class="stat-label">Streak</span><span class="stat-value" id="stat-streak">0</span></div>
+        <div class="card stat"><span class="stat-label">Check-ins this week</span><span class="stat-value" id="stat-week">0</span></div>
+        <div class="card stat"><span class="stat-label">Focus this week</span><span class="stat-value" id="stat-focus">0 min</span></div>
+      </div>
+    </div>
+
+    <form id="checkin" class="card form" novalidate>
+      <fieldset class="field">
+        <legend>How has today felt?</legend>
+        <div class="moods" id="moods" role="radiogroup" aria-label="Mood"></div>
+        <p class="err" id="err-mood"></p>
+      </fieldset>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="sleep">Hours of sleep last night</label>
+          <input id="sleep" type="number" min="0" max="24" step="0.5" inputmode="decimal">
+          <p class="err" id="err-sleep"></p>
+        </div>
+        <div class="field">
+          <span class="label" id="water-label">Glasses of water</span>
+          <div class="stepper-row" role="group" aria-labelledby="water-label">
+            <button type="button" class="round" id="w-minus" aria-label="One glass fewer">−</button>
+            <output id="water-n" aria-live="polite">0</output>
+            <button type="button" class="round" id="w-plus" aria-label="One glass more">+</button>
+          </div>
+        </div>
+      </div>
+
+      <fieldset class="field">
+        <legend>Habits you did today</legend>
+        <div class="habit-list" id="habit-list"></div>
+      </fieldset>
+
+      <div class="field">
+        <label for="note">Journal note <span class="muted">Optional</span></label>
+        <textarea id="note" rows="4" maxlength="1000" placeholder="A sentence or two is enough."></textarea>
+        <p class="err" id="err-note"></p>
+      </div>
+
+      <div class="actions">
+        <button type="submit" class="primary" id="save" disabled>Save today</button>
+        <p class="status" id="form-status" role="status"></p>
+      </div>
+    </form>
+  </section>
+
+  <!-- HABITS -->
+  <section class="view" id="view-habits" aria-labelledby="h-habits" hidden>
+    <header class="page-head">
+      <p class="eyebrow">Last seven days</p>
+      <h1 id="h-habits" tabindex="-1">Habits</h1>
+      <p class="muted">Tap a day to mark a habit done or not done. Past days can be corrected.</p>
+    </header>
+
+    <div class="card table-card">
+      <div class="table-scroll">
+        <table class="habit-grid">
+          <caption class="sr">Habit completion for the last seven days</caption>
+          <thead>
+            <tr id="grid-head"></tr>
+          </thead>
+          <tbody id="habit-grid-body"></tbody>
+        </table>
+      </div>
+      <p class="muted" id="habit-grid-empty" hidden>No habits yet. Add one below to start tracking.</p>
+    </div>
+
+    <form id="habit-add" class="card form-inline" novalidate>
+      <label class="field-label" for="habit-name">New habit</label>
+      <div class="row">
+        <input id="habit-name" type="text" maxlength="30" placeholder="For example, stretch">
+        <button type="submit" class="primary">Add habit</button>
+      </div>
+      <p class="status" id="habit-status" role="status"></p>
+      <p class="muted" id="habit-count"></p>
+      <ul class="manage-list" id="habit-manage"></ul>
+    </form>
+  </section>
+
+  <!-- JOURNAL -->
+  <section class="view" id="view-journal" aria-labelledby="h-journal" hidden>
+    <header class="page-head">
+      <p class="eyebrow">Your notes</p>
+      <h1 id="h-journal" tabindex="-1">Journal</h1>
+    </header>
+    <div class="card filters">
+      <div class="field">
+        <label for="journal-q">Search</label>
+        <input id="journal-q" type="search" placeholder="Search your notes">
+      </div>
+      <div class="field">
+        <label for="journal-from">From</label>
+        <input id="journal-from" type="date">
+      </div>
+      <div class="field">
+        <label for="journal-to">To</label>
+        <input id="journal-to" type="date">
+      </div>
+    </div>
+    <p class="muted" id="journal-count" aria-live="polite"></p>
+    <ol class="journal" id="journal-list"></ol>
+    <p class="muted" id="journal-empty" hidden>No notes match. Try a different search or date range.</p>
+  </section>
+
+  <!-- TRENDS -->
+  <section class="view" id="view-trends" aria-labelledby="h-trends" hidden>
+    <header class="page-head">
+      <p class="eyebrow">Patterns</p>
+      <h1 id="h-trends" tabindex="-1">Trends</h1>
+    </header>
+
+    <dl class="stats" id="stats"></dl>
+
+    <div class="card">
+      <h2 class="card-title">This week against your goals</h2>
+      <div class="meter-row">
+        <span id="meter-focus-label">Focus</span>
+        <div class="meter" role="progressbar" aria-labelledby="meter-focus-label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="meter-focus"></span></div>
+      </div>
+      <div class="meter-row">
+        <span id="meter-habit-label">Habits done</span>
+        <div class="meter" role="progressbar" aria-labelledby="meter-habit-label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="meter-habit"></span></div>
+      </div>
+    </div>
+
+    <h2 class="section-title">Mood calendar</h2>
+    <div class="card">
+      <div class="heatmap" id="heatmap" role="group" aria-label="Mood calendar, last 12 weeks"></div>
+      <p class="legend">
+        <span class="legend-item" style="--h:345">Rough</span>
+        <span class="legend-item" style="--h:22">Low</span>
+        <span class="legend-item" style="--h:48">Okay</span>
+        <span class="legend-item" style="--h:150">Good</span>
+        <span class="legend-item" style="--h:205">Great</span>
+      </p>
+    </div>
+
+    <h2 class="section-title">Last 30 days</h2>
+    <figure class="chart">
+      <figcaption>Mood, from 1 (rough) to 5 (great)</figcaption>
+      <svg id="chart-mood"></svg>
+    </figure>
+    <figure class="chart">
+      <figcaption>Hours of sleep</figcaption>
+      <svg id="chart-sleep"></svg>
+    </figure>
+    <p class="muted" id="trend-empty"></p>
+
+    <h2 class="section-title">Insights</h2>
+    <ul class="insights" id="insights"></ul>
+    <p class="muted" id="insights-empty"></p>
+
+    <h2 class="section-title">Badges</h2>
+    <ul class="badges" id="badges"></ul>
+  </section>
+
+  <!-- FOCUS -->
+  <section class="view" id="view-focus" aria-labelledby="h-focus" hidden>
+    <header class="page-head">
+      <p class="eyebrow">Deep work</p>
+      <h1 id="h-focus" tabindex="-1">Focus</h1>
+      <p class="muted">Finished sessions are added to today's total.</p>
+    </header>
+    <div class="durations" role="group" aria-label="Session length">
+      <button type="button" data-minutes="25" aria-pressed="true">25 min</button>
+      <button type="button" data-minutes="50" aria-pressed="false">50 min</button>
+      <button type="button" data-minutes="5" aria-pressed="false">5 min break</button>
+    </div>
+    <div class="ring-wrap">
+      <svg class="ring" viewBox="0 0 220 220" aria-hidden="true">
+        <circle class="ring-track" cx="110" cy="110" r="96"></circle>
+        <circle class="ring-bar" id="ring-bar" cx="110" cy="110" r="96"></circle>
+      </svg>
+      <p class="ring-time" id="focus-time">25:00</p>
+    </div>
+    <div class="row center">
+      <button type="button" class="primary" id="focus-toggle">Start</button>
+      <button type="button" class="ghost" id="focus-reset">Reset</button>
+    </div>
+    <p class="status center" id="focus-status" role="status"></p>
+    <p class="muted center" id="focus-week"></p>
+  </section>
+
+  <!-- BREATHE -->
+  <section class="view" id="view-breathe" aria-labelledby="h-breathe" hidden>
+    <header class="page-head center">
+      <p class="eyebrow">Reset</p>
+      <h1 id="h-breathe" tabindex="-1">Breathe</h1>
+    </header>
+    <div class="orb-wrap" aria-hidden="true"><div class="orb" id="orb"></div></div>
+    <p id="phase" class="phase center" aria-live="polite">Ready when you are.</p>
+    <div class="row center">
+      <button type="button" class="primary" id="breathe-toggle">Start</button>
+    </div>
+    <p class="muted center">Box breathing: breathe in, hold, breathe out, hold. Four counts each.</p>
+  </section>
+
+  <!-- REMINDERS -->
+  <section class="view" id="view-remind" aria-labelledby="h-remind" hidden>
+    <header class="page-head">
+      <p class="eyebrow">Routine</p>
+      <h1 id="h-remind" tabindex="-1">Reminders</h1>
+      <p class="muted">Pick a time. If your browser allows notifications, you'll get one then. Reminders only fire while this page is open in a tab.</p>
+    </header>
+    <div class="card form">
+      <div class="field">
+        <label for="remind-time">Time</label>
+        <input id="remind-time" type="time" value="21:00">
+      </div>
+      <div class="row">
+        <button type="button" class="primary" id="remind-on">Turn on reminder</button>
+        <button type="button" class="ghost" id="remind-off" disabled>Turn off</button>
+      </div>
+      <p class="status" id="remind-status" role="status"></p>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="view" id="view-settings" aria-labelledby="h-settings" hidden>
+    <header class="page-head">
+      <p class="eyebrow">Preferences</p>
+      <h1 id="h-settings" tabindex="-1">Settings</h1>
+    </header>
+
+    <form id="settings-form" class="card form" novalidate>
+      <h2 class="card-title">Goals</h2>
+      <div class="grid-2">
+        <div class="field">
+          <label for="goal-focus">Focus minutes per week</label>
+          <input id="goal-focus" type="number" min="0" max="2000" step="5">
+          <p class="err" id="err-goal-focus"></p>
+        </div>
+        <div class="field">
+          <label for="goal-habit">Habit completions per week</label>
+          <input id="goal-habit" type="number" min="0" max="500" step="1">
+          <p class="err" id="err-goal-habit"></p>
+        </div>
+      </div>
+      <div class="actions">
+        <button type="submit" class="primary">Save goals</button>
+        <p class="status" id="settings-status" role="status"></p>
+      </div>
+    </form>
+
+    <div class="card form">
+      <h2 class="card-title">Appearance</h2>
+      <fieldset class="field">
+        <legend>Colour palette</legend>
+        <div class="palettes" role="group" aria-label="Colour palette">
+          <button type="button" data-palette="sunset" aria-label="Sunset palette" aria-pressed="true" class="swatch sunset"></button>
+          <button type="button" data-palette="lagoon" aria-label="Lagoon palette" aria-pressed="false" class="swatch lagoon"></button>
+          <button type="button" data-palette="meadow" aria-label="Meadow palette" aria-pressed="false" class="swatch meadow"></button>
+        </div>
+      </fieldset>
+      <div class="field">
+        <label for="theme">Theme</label>
+        <select id="theme">
+          <option value="system">Match my device</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card form">
+      <h2 class="card-title">Your data</h2>
+      <p class="muted">Export everything as a file you keep, or import a file from another device. An imported day replaces the same date on this device; other days are kept.</p>
+      <div class="row">
+        <button type="button" class="ghost" id="export">Export as JSON</button>
+        <label class="ghost file-btn">
+          Import JSON
+          <input id="import-file" type="file" accept="application/json,.json">
+        </label>
+      </div>
+      <p class="status" id="import-status" role="status"></p>
+
+      <h3 class="sub">Sample data</h3>
+      <p class="muted">Adds three weeks of realistic check-ins so you can try the trends and insights. Clearing removes only sample entries.</p>
+      <div class="row">
+        <button type="button" class="ghost" id="sample-load">Load sample data</button>
+        <button type="button" class="ghost" id="sample-clear">Clear sample data</button>
+      </div>
+      <p class="status" id="data-status" role="status"></p>
+    </div>
+  </section>
+
+  <!-- HELP -->
+  <section class="view" id="view-help" aria-labelledby="h-help" hidden>
+    <header class="page-head">
+      <p class="eyebrow">Support</p>
+      <h1 id="h-help" tabindex="-1">You don't have to carry this alone</h1>
+    </header>
+    <p>If you feel unsafe or are thinking about hurting yourself, reach out now. Support is available, and people want to help.</p>
+    <ul class="support">
+      <li><strong>Emergency, anywhere in India</strong><span>Call 112</span></li>
+      <li><strong>Tele-MANAS, free, 24/7, several languages</strong><span>14416 or 1-800-891-4416</span></li>
+      <li><strong>Your college counselling centre</strong><span>Ask your hostel warden or the student affairs office how to book a session.</span></li>
+      <li><strong>Someone you trust</strong><span>A friend, family member or mentor. "I'm not okay" is enough to start.</span></li>
+    </ul>
+    <p class="muted">Outside India, search for your country's crisis helpline or call your local emergency number.</p>
+  </section>
+
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
